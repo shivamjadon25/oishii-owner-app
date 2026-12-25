@@ -1,31 +1,76 @@
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Trash2, X } from 'lucide-react';
 
-const CATEGORIES = ['Bento', 'Ramen', 'Sushi', 'Sides', 'Drinks'];
-const DIETS = [
-  { key: 'veg', label: 'Veg' },
-  { key: 'egg', label: 'Egg' },
-  { key: 'non-veg', label: 'Non-Veg' },
+function compressImageToDataUrl(file, maxWidth = 800, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+const CATEGORIES = [
+  'Paratha',
+  'Ramen',
+  'Maggi',
+  'Burgers',
+  'Momos',
+  'Chinese',
+  'Fast Food',
+  'Sandwich',
+  'Extras',
 ];
 
 export default function DishFormModal({ open, initial, onClose, onSave }) {
   const [name, setName] = useState('');
-  const [category, setCategory] = useState('Bento');
-  const [dietType, setDietType] = useState('veg');
+  const [category, setCategory] = useState('Paratha');
   const [sellingPrice, setSellingPrice] = useState('');
   const [prepTimeMins, setPrepTimeMins] = useState('15');
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('');
   const [inStock, setInStock] = useState(true);
   const [isVisible, setIsVisible] = useState(true);
+  const [imageBusy, setImageBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const fileInputRef = useRef(null);
+
+  async function handleFileChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setImageBusy(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 800, 0.78);
+      setImage(dataUrl);
+    } catch (err) {
+      setError(err.message || 'Could not process image.');
+    } finally {
+      setImageBusy(false);
+      e.target.value = '';
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
     setName(initial?.name || '');
-    setCategory(initial?.category || 'Bento');
-    setDietType(initial?.dietType || 'veg');
+    setCategory(initial?.category || 'Paratha');
     setSellingPrice(initial?.sellingPrice !== undefined ? String(initial.sellingPrice) : '');
     setPrepTimeMins(initial?.prepTimeMins !== undefined ? String(initial.prepTimeMins) : '15');
     setDescription(initial?.description || '');
@@ -48,8 +93,8 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
     try {
       await onSave({
         name: name.trim(),
-        category,
-        dietType,
+        category: category.trim(),
+        dietType: 'veg',
         sellingPrice: price,
         prepTimeMins: Math.max(1, Number(prepTimeMins) || 15),
         description: description.trim(),
@@ -151,26 +196,14 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
                 </button>
               ))}
             </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-muted">Diet Type</label>
-            <div className="mt-1.5 flex gap-2">
-              {DIETS.map((d) => (
-                <button
-                  key={d.key}
-                  type="button"
-                  onClick={() => setDietType(d.key)}
-                  className={`flex-1 rounded-full border py-2 text-xs font-semibold transition ${
-                    dietType === d.key
-                      ? 'border-vermilion bg-vermilion text-white'
-                      : 'border-line bg-paper text-muted'
-                  }`}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
+            <input
+              type="text"
+              required
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="Or type a new category name"
+              className="mt-2 w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-base text-ink focus:border-vermilion focus:outline-none sm:text-sm"
+            />
           </div>
 
           <div>
@@ -186,14 +219,65 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
 
           <div>
             <label className="block text-xs font-semibold text-muted">
-              Image URL (optional)
+              Dish Photo (optional)
             </label>
+
             <input
-              type="url"
-              value={image}
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+
+            {image ? (
+              <div className="relative mt-1.5 overflow-hidden rounded-2xl border border-line bg-paper">
+                <img
+                  src={image}
+                  alt="Dish preview"
+                  className="h-40 w-full object-cover"
+                />
+                <div className="absolute bottom-2 right-2 flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-ink shadow"
+                  >
+                    Change
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImage('')}
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-red-700 shadow"
+                    aria-label="Remove image"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={imageBusy}
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-1.5 flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-paper px-4 py-5 text-center transition active:scale-[0.99] hover:border-vermilion disabled:opacity-60"
+              >
+                <ImagePlus className="h-6 w-6 text-vermilion" />
+                <span className="mt-1.5 text-xs font-bold text-ink">
+                  {imageBusy ? 'Optimizing photo...' : 'Upload or take dish photo'}
+                </span>
+                <span className="mt-0.5 text-[11px] text-muted">
+                  Auto-compressed for fast loading on the website
+                </span>
+              </button>
+            )}
+
+            <input
+              type="text"
+              value={image.startsWith('data:') ? '' : image}
               onChange={(e) => setImage(e.target.value)}
-              placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-base text-ink focus:border-vermilion focus:outline-none"
+              placeholder="Or paste an image URL (https://...)"
+              className="mt-2 w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-base text-ink focus:border-vermilion focus:outline-none sm:text-sm"
             />
           </div>
 
