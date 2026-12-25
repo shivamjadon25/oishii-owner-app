@@ -1,0 +1,15 @@
+{
+  "appId": "com.oishiicloudbox.owner",
+  "appName": "Oishii Owner",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "LIGHT",
+      "backgroundColor": "#FAF7F2"
+    }
+  }
+}

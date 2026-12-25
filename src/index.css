@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #faf7f2;
+    color: #1c1917;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Safe-area utilities for Android/iOS notification bar, notch & gesture nav */
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+.pt-safe-header {
+  padding-top: max(env(safe-area-inset-top), 8px);
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
+}
+.pb-safe-page {
+  padding-bottom: calc(5.5rem + max(env(safe-area-inset-bottom), 8px));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

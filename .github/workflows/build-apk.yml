@@ -1,0 +1,94 @@
+name: Build Oishii Owner APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies and build web bundle
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://oishiicloud-lge1.onrender.com' }}
+          VITE_OWNER_PIN: ${{ secrets.VITE_OWNER_PIN || '1234' }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Add Android platform and sync
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply Oishii logo as Android launcher icons
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, shutil
+          if shutil.which("convert"):
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              src = Path("public/logo.jpg")
+              for folder, size in sizes.items():
+                  out_dir = Path("android/app/src/main/res") / folder
+                  out_dir.mkdir(parents=True, exist_ok=True)
+                  for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                      subprocess.run(
+                          ["convert", str(src), "-background", "#fbf8f3", "-gravity", "center",
+                           "-resize", f"{size}x{size}", "-extent", f"{size}x{size}",
+                           str(out_dir / name)],
+                          check=True,
+                      )
+          PY
+
+      - name: Configure light status bar matching app background
+        run: |
+          STYLES="android/app/src/main/res/values/styles.xml"
+          if [ -f "$STYLES" ]; then
+            sed -i 's|</resources>|  <!-- status bar polish --></resources>|' "$STYLES"
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/res/values/styles.xml")
+          txt = p.read_text()
+          inject = (
+              '        <item name="android:statusBarColor">#FAF7F2</item>\n'
+              '        <item name="android:windowLightStatusBar">true</item>\n'
+              '        <item name="android:navigationBarColor">#FFFFFF</item>\n'
+          )
+          if "android:statusBarColor" not in txt and "</style>" in txt:
+              txt = txt.replace("</style>", inject + "    </style>", 1)
+              p.write_text(txt)
+          PY
+          fi
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Rename and upload APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk OishiiOwner.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OishiiOwner-APK
+          path: OishiiOwner.apk

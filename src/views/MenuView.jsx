@@ -1,0 +1,166 @@
+import { useMemo, useState } from 'react';
+import { Eye, EyeOff, Pencil, Plus, Search, UtensilsCrossed } from 'lucide-react';
+import DishFormModal from '../components/DishFormModal';
+import { useOwner } from '../context/OwnerContext';
+import { formatINR } from '../lib/format';
+
+export default function MenuView() {
+  const { dishes, createDish, updateDish } = useOwner();
+  const [search, setSearch] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return dishes;
+    return dishes.filter(
+      (d) =>
+        d.name.toLowerCase().includes(q) ||
+        (d.category || '').toLowerCase().includes(q)
+    );
+  }, [dishes, search]);
+
+  async function handleSave(payload) {
+    if (editing) {
+      await updateDish(editing.id, payload);
+    } else {
+      await createDish(payload);
+    }
+  }
+
+  return (
+    <div className="pb-safe-page px-4 pt-3">
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search menu..."
+            className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-base text-ink focus:border-vermilion focus:outline-none"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(null);
+            setModalOpen(true);
+          }}
+          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-vermilion px-4 text-xs font-bold text-white shadow-sm active:scale-95"
+        >
+          <Plus className="h-4 w-4" />
+          Add Dish
+        </button>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border border-line bg-surface p-10 text-center">
+            <UtensilsCrossed className="mx-auto h-8 w-8 text-muted" />
+            <p className="mt-2 font-display text-lg font-semibold text-ink">
+              {dishes.length === 0 ? 'No dishes yet' : 'No matching dishes'}
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              Tap &ldquo;Add Dish&rdquo; to publish items live to your website.
+            </p>
+          </div>
+        ) : (
+          filtered.map((dish) => (
+            <article
+              key={dish.id}
+              className="rounded-2xl border border-line bg-surface p-3.5 shadow-card"
+            >
+              <div className="flex items-start gap-3">
+                {dish.image ? (
+                  <img
+                    src={dish.image}
+                    alt={dish.name}
+                    className={`h-16 w-16 shrink-0 rounded-xl object-cover ${
+                      !dish.inStock ? 'grayscale opacity-65' : ''
+                    }`}
+                  />
+                ) : (
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-paper text-muted">
+                    <UtensilsCrossed className="h-5 w-5" />
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="truncate font-display text-base font-bold text-ink">
+                      {dish.name}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(dish);
+                        setModalOpen(true);
+                      }}
+                      className="rounded-full bg-paper p-1.5 text-muted hover:text-ink"
+                      aria-label="Edit dish"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                    <span>{dish.category}</span>
+                    <span>·</span>
+                    <span className="font-bold text-ink">
+                      {formatINR(dish.sellingPrice)}
+                    </span>
+                    <span>·</span>
+                    <span>{dish.prepTimeMins || 15}m</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Instant Live Toggles */}
+              <div className="mt-3 flex items-center gap-2 border-t border-line/70 pt-3">
+                <button
+                  type="button"
+                  onClick={() => updateDish(dish.id, { inStock: !dish.inStock })}
+                  className={`flex-1 rounded-full py-2 text-xs font-bold transition active:scale-[0.98] ${
+                    dish.inStock
+                      ? 'bg-matcha/10 text-matcha'
+                      : 'bg-red-100 text-red-700'
+                  }`}
+                >
+                  {dish.inStock ? 'In Stock' : 'Sold Out'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateDish(dish.id, { isVisible: !dish.isVisible })}
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition active:scale-[0.98] ${
+                    dish.isVisible
+                      ? 'bg-ink/5 text-ink'
+                      : 'bg-amber-100 text-amber-900'
+                  }`}
+                >
+                  {dish.isVisible ? (
+                    <>
+                      <Eye className="h-3.5 w-3.5" />
+                      Visible
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="h-3.5 w-3.5" />
+                      Hidden
+                    </>
+                  )}
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      <DishFormModal
+        open={modalOpen}
+        initial={editing}
+        onClose={() => setModalOpen(false)}
+        onSave={handleSave}
+      />
+    </div>
+  );
+}
