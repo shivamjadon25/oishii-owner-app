@@ -35,28 +35,64 @@ jobs:
 
       - name: Apply Oishii logo as Android launcher icons
         run: |
+          python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from pathlib import Path
-          import subprocess, shutil
-          if shutil.which("convert"):
-              sizes = {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }
-              src = Path("public/logo.jpg")
-              for folder, size in sizes.items():
-                  out_dir = Path("android/app/src/main/res") / folder
-                  out_dir.mkdir(parents=True, exist_ok=True)
-                  for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
-                      subprocess.run(
-                          ["convert", str(src), "-background", "#fbf8f3", "-gravity", "center",
-                           "-resize", f"{size}x{size}", "-extent", f"{size}x{size}",
-                           str(out_dir / name)],
-                          check=True,
-                      )
+          from PIL import Image, ImageDraw
+
+          src = Image.open("public/logo.jpg").convert("RGBA")
+          bg_color = (251, 248, 243, 255)  # #fbf8f3 matches logo background
+
+          def make_square(img, size, padding_ratio=0.08):
+              canvas = Image.new("RGBA", (size, size), bg_color)
+              inner = int(size * (1 - padding_ratio * 2))
+              copy = img.copy()
+              copy.thumbnail((inner, inner), Image.Resampling.LANCZOS)
+              x = (size - copy.width) // 2
+              y = (size - copy.height) // 2
+              canvas.paste(copy, (x, y), copy)
+              return canvas
+
+          def make_round(img, size):
+              sq = make_square(img, size, padding_ratio=0.10)
+              mask = Image.new("L", (size, size), 0)
+              draw = ImageDraw.Draw(mask)
+              draw.ellipse((0, 0, size - 1, size - 1), fill=255)
+              out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              out.paste(sq, (0, 0), mask)
+              return out
+
+          res_root = Path("android/app/src/main/res")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in sizes.items():
+              out_dir = res_root / folder
+              out_dir.mkdir(parents=True, exist_ok=True)
+              make_square(src, size).save(out_dir / "ic_launcher.png")
+              make_round(src, size).save(out_dir / "ic_launcher_round.png")
+              make_square(src, size, padding_ratio=0.18).save(out_dir / "ic_launcher_foreground.png")
+
+          # Force Android 8+ adaptive icons to use our generated PNGs instead of default Capacitor icon
+          anydpi = res_root / "mipmap-anydpi-v26"
+          if anydpi.exists():
+              for xml in anydpi.glob("*.xml"):
+                  xml.unlink()
+
+          # Set adaptive icon background color to warm cream too
+          ic_bg = res_root / "values" / "ic_launcher_background.xml"
+          if ic_bg.exists():
+              ic_bg.write_text(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<resources>\n'
+                  '    <color name="ic_launcher_background">#FBF8F3</color>\n'
+                  '</resources>\n'
+              )
+          print("Generated all Oishii launcher icons successfully!")
           PY
 
       - name: Configure light status bar and notification permissions
