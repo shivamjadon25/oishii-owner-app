@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Loader2,
   Minus,
   Package,
   Pencil,
@@ -272,13 +273,13 @@ export default function InventoryView() {
       {/* Restock Sheet */}
       {restockItem && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50"
+          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50"
           onClick={() => setRestockItem(null)}
         >
           <form
             onSubmit={handleConfirmRestock}
             onClick={(e) => e.stopPropagation()}
-            className="pb-safe w-full max-w-md rounded-t-3xl bg-surface p-5 shadow-2xl"
+            className="animate-sheet-up pb-safe w-full max-w-md rounded-t-3xl bg-surface p-5 shadow-2xl"
           >
             <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-line" />
             <div className="flex items-center justify-between">
@@ -342,8 +343,9 @@ export default function InventoryView() {
             <button
               type="submit"
               disabled={restockBusy}
-              className="mt-4 w-full rounded-full bg-matcha py-3.5 text-sm font-bold text-white disabled:opacity-60"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-matcha py-3.5 text-sm font-bold text-white transition active:scale-[0.99] disabled:opacity-60"
             >
+              {restockBusy && <Loader2 className="h-4 w-4 animate-spin" />}
               {restockBusy ? 'Restocking...' : 'Confirm Restock'}
             </button>
           </form>

@@ -1,17 +1,28 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import { ChefHat, Package, ReceiptText, UtensilsCrossed } from 'lucide-react';
+import { BellRing, ChefHat, Package, ReceiptText, UtensilsCrossed, X } from 'lucide-react';
 import PinLockScreen from './components/PinLockScreen';
 import { OwnerProvider, useOwner } from './context/OwnerContext';
+import { formatINR } from './lib/format';
 import InventoryView from './views/InventoryView';
 import KitchenView from './views/KitchenView';
 import MenuView from './views/MenuView';
 import OrdersView from './views/OrdersView';
 
 function OwnerShell() {
-  const { unlocked, unlock, connected, pendingCount, lowStockCount, settings } =
-    useOwner();
+  const {
+    unlocked,
+    unlock,
+    connected,
+    pendingCount,
+    lowStockCount,
+    settings,
+    newOrderToast,
+    dismissOrderToast,
+    notifPermission,
+    requestNotifPermission,
+  } = useOwner();
   const [tab, setTab] = useState('orders');
 
   useEffect(() => {
@@ -71,7 +82,66 @@ function OwnerShell() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl">
+      {/* Live Incoming Order Toast */}
+      {newOrderToast && (
+        <div className="fixed inset-x-3 top-[calc(max(env(safe-area-inset-top),8px)+3.8rem)] z-50 mx-auto max-w-md animate-toast-down">
+          <div
+            onClick={() => {
+              setTab('orders');
+              dismissOrderToast();
+            }}
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-vermilion/40 bg-ink px-4 py-3 text-white shadow-2xl"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-vermilion text-white animate-pulse">
+                <BellRing className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-bold">
+                  New Order #{newOrderToast.id} · {formatINR(newOrderToast.total)}
+                </div>
+                <div className="truncate text-[11px] text-white/75">
+                  {newOrderToast.customerName} — tap to view &amp; accept
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                dismissOrderToast();
+              }}
+              className="rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white"
+              aria-label="Dismiss"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Optional Enable Notifications Banner */}
+      {notifPermission !== 'granted' && notifPermission !== 'unsupported' && (
+        <div className="mx-auto max-w-2xl px-4 pt-3 animate-fade-in">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300/70 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+            <div className="flex items-center gap-2">
+              <BellRing className="h-4 w-4 shrink-0 text-amber-700" />
+              <span className="font-medium">
+                Enable notifications to hear new orders immediately.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={requestNotifPermission}
+              className="shrink-0 rounded-full bg-amber-700 px-3 py-1 text-[11px] font-bold text-white active:scale-95"
+            >
+              Allow
+            </button>
+          </div>
+        </div>
+      )}
+
+      <main key={tab} className="mx-auto max-w-2xl animate-fade-up">
         {tab === 'orders' && <OrdersView />}
         {tab === 'menu' && <MenuView />}
         {tab === 'inventory' && <InventoryView />}
@@ -96,7 +166,7 @@ function OwnerShell() {
                 <span className="relative">
                   <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.9} />
                   {item.badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-vermilion px-1 text-[10px] font-bold leading-none text-white">
+                    <span className="animate-pop absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-vermilion px-1 text-[10px] font-bold leading-none text-white">
                       {item.badge}
                     </span>
                   )}

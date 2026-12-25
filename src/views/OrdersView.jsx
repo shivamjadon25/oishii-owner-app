@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ChefHat,
   Clock,
+  Loader2,
   MapPin,
   Phone,
   Truck,
@@ -119,7 +120,7 @@ export default function OrdersView() {
             return (
               <article
                 key={order.id}
-                className={`rounded-2xl border bg-surface p-4 shadow-card ${
+                className={`animate-fade-up rounded-2xl border bg-surface p-4 shadow-card transition ${
                   order.status === 'pending'
                     ? 'border-vermilion/60 ring-2 ring-vermilion/10'
                     : 'border-line'
@@ -227,9 +228,10 @@ export default function OrdersView() {
                             estimatedDeliveryMins: 30,
                           })
                         }
-                        className="flex-1 rounded-full bg-matcha py-2.5 text-xs font-bold text-white shadow-sm active:scale-[0.99] disabled:opacity-50"
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white shadow-sm active:scale-[0.99] disabled:opacity-60"
                       >
-                        {isBusy ? 'Updating...' : 'Accept Order (30m)'}
+                        {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                        {isBusy ? 'Accepting...' : 'Accept Order (30m)'}
                       </button>
                     </>
                   )}
@@ -239,9 +241,13 @@ export default function OrdersView() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => changeStatus(order.id, { status: 'preparing' })}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-vermilion py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-50"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-vermilion py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-60"
                     >
-                      <ChefHat className="h-4 w-4" />
+                      {isBusy ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ChefHat className="h-4 w-4" />
+                      )}
                       {isBusy ? 'Updating...' : 'Start Preparing'}
                     </button>
                   )}
@@ -253,9 +259,13 @@ export default function OrdersView() {
                       onClick={() =>
                         changeStatus(order.id, { status: 'out_for_delivery' })
                       }
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-50"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-60"
                     >
-                      <Truck className="h-4 w-4" />
+                      {isBusy ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Truck className="h-4 w-4" />
+                      )}
                       {isBusy
                         ? 'Updating...'
                         : isPickup
@@ -269,9 +279,13 @@ export default function OrdersView() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => changeStatus(order.id, { status: 'delivered' })}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-50"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-60"
                     >
-                      <CheckCircle2 className="h-4 w-4" />
+                      {isBusy ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4" />
+                      )}
                       {isBusy
                         ? 'Updating...'
                         : isPickup
@@ -289,11 +303,11 @@ export default function OrdersView() {
       {/* Decline Reason Sheet */}
       {declineTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50"
+          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50"
           onClick={() => setDeclineTarget(null)}
         >
           <div
-            className="pb-safe w-full max-w-md rounded-t-3xl bg-surface p-5 shadow-2xl"
+            className="animate-sheet-up pb-safe w-full max-w-md rounded-t-3xl bg-surface p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

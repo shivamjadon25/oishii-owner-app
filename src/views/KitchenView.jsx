@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Clock,
+  Loader2,
   Lock,
   Plus,
   Power,
@@ -340,8 +341,9 @@ export default function KitchenView() {
         <button
           type="submit"
           disabled={savingHours}
-          className="mt-4 w-full rounded-full bg-ink py-2.5 text-xs font-bold text-white disabled:opacity-60"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-2.5 text-xs font-bold text-white transition active:scale-[0.99] disabled:opacity-60"
         >
+          {savingHours && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {savingHours ? 'Saving...' : 'Save Hours'}
         </button>
       </form>

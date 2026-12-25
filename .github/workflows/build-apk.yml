@@ -59,8 +59,24 @@ jobs:
                       )
           PY
 
-      - name: Configure light status bar matching app background
+      - name: Configure light status bar and notification permissions
         run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          txt = p.read_text()
+          perms = [
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '    <uses-permission android:name="android.permission.VIBRATE" />',
+          ]
+          missing = [line for line in perms if line.strip() not in txt]
+          if missing and "</manifest>" in txt:
+              txt = txt.replace("</manifest>", "\n".join(missing) + "\n</manifest>", 1)
+              p.write_text(txt)
+          PY
+          fi
           STYLES="android/app/src/main/res/values/styles.xml"
           if [ -f "$STYLES" ]; then
             sed -i 's|</resources>|  <!-- status bar polish --></resources>|' "$STYLES"

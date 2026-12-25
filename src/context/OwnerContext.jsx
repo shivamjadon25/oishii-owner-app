@@ -21,6 +21,11 @@ import {
   updateOrder as apiUpdateOrder,
   updateSettings as apiUpdateSettings,
 } from '../lib/api';
+import {
+  checkNotificationPermission,
+  requestOrderNotificationPermission,
+  sendNewOrderNotification,
+} from '../lib/notifications';
 import { getSocket } from '../lib/socket';
 import { playOrderChime } from '../lib/sound';
 
@@ -45,24 +50,55 @@ export function OwnerProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState('');
+  const [newOrderToast, setNewOrderToast] = useState(null);
+  const [notifPermission, setNotifPermission] = useState('default');
 
   const seenPendingRef = useRef(new Set());
   const initializedRef = useRef(false);
+  const toastTimerRef = useRef(null);
+
+  const dismissOrderToast = useCallback(() => {
+    setNewOrderToast(null);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+  }, []);
+
+  const requestNotifPermission = useCallback(async () => {
+    const result = await requestOrderNotificationPermission();
+    setNotifPermission(result);
+    return result;
+  }, []);
+
+  useEffect(() => {
+    checkNotificationPermission().then((state) => {
+      setNotifPermission(state);
+    });
+  }, []);
+
+  // Automatically ask for notification permission once unlocked
+  useEffect(() => {
+    if (!unlocked) return;
+    requestNotifPermission();
+  }, [unlocked, requestNotifPermission]);
 
   const checkNewPendingOrders = useCallback((nextOrders) => {
     if (!Array.isArray(nextOrders)) return;
-    const currentPending = new Set(
-      nextOrders.filter((o) => o.status === 'pending').map((o) => o.id)
-    );
+    const pendingList = nextOrders.filter((o) => o.status === 'pending');
+    const currentPending = new Set(pendingList.map((o) => o.id));
     if (initializedRef.current) {
-      let hasNew = false;
-      for (const id of currentPending) {
-        if (!seenPendingRef.current.has(id)) {
-          hasNew = true;
-          break;
-        }
+      const brandNew = pendingList.filter((o) => !seenPendingRef.current.has(o.id));
+      if (brandNew.length > 0) {
+        playOrderChime();
+        const latest = brandNew[0];
+        sendNewOrderNotification(latest);
+        setNewOrderToast(latest);
+        if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = window.setTimeout(() => {
+          setNewOrderToast(null);
+        }, 7000);
       }
-      if (hasNew) playOrderChime();
     }
     seenPendingRef.current = currentPending;
     initializedRef.current = true;
@@ -205,6 +241,10 @@ export function OwnerProvider({ children }) {
     error,
     pendingCount,
     activeCount,
+    newOrderToast,
+    dismissOrderToast,
+    notifPermission,
+    requestNotifPermission,
     reload: () => loadAll({ silent: false }),
     createDish: apiCreateDish,
     updateDish: apiUpdateDish,

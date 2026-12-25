@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Trash2, X } from 'lucide-react';
+import { ImagePlus, Loader2, Trash2, X } from 'lucide-react';
 
 function compressImageToDataUrl(file, maxWidth = 800, quality = 0.78) {
   return new Promise((resolve, reject) => {
@@ -112,11 +112,11 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-xs"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl"
+        className="animate-sheet-up flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 border-b border-line px-5 pb-3 pt-3">
@@ -324,8 +324,9 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-full bg-vermilion py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-vermilion py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-60"
           >
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {busy ? 'Saving...' : initial ? 'Save Changes' : 'Add Dish'}
           </button>
         </form>

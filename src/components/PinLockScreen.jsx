@@ -43,7 +43,7 @@ export default function PinLockScreen({ onUnlock }) {
         <h1 className="mt-4 font-display text-2xl font-bold text-ink">Oishii Owner</h1>
         <p className="mt-1 text-xs font-medium text-muted">Enter your kitchen PIN</p>
 
-        <div className="mt-7 flex items-center gap-3">
+        <div className={`mt-7 flex items-center gap-3 ${error ? 'animate-shake' : ''}`}>
           {Array.from({ length: OWNER_PIN.length }).map((_, i) => (
             <span
               key={i}
