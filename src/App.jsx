@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import { BellRing, ChefHat, Package, ReceiptText, UtensilsCrossed, X } from 'lucide-react';
+import {
+  BellRing,
+  ChefHat,
+  Package,
+  ReceiptText,
+  UtensilsCrossed,
+  Wallet,
+  X,
+} from 'lucide-react';
 import PinLockScreen from './components/PinLockScreen';
 import { OwnerProvider, useOwner } from './context/OwnerContext';
 import { formatINR } from './lib/format';
 import InventoryView from './views/InventoryView';
 import KitchenView from './views/KitchenView';
 import MenuView from './views/MenuView';
+import MoneyView from './views/MoneyView';
 import OrdersView from './views/OrdersView';
 
 function OwnerShell() {
@@ -43,6 +52,7 @@ function OwnerShell() {
     { key: 'orders', label: 'Orders', icon: ReceiptText, badge: pendingCount },
     { key: 'menu', label: 'Menu', icon: UtensilsCrossed },
     { key: 'inventory', label: 'Stock', icon: Package, badge: lowStockCount },
+    { key: 'money', label: 'Money', icon: Wallet },
     { key: 'kitchen', label: 'Kitchen', icon: ChefHat },
   ];
 
@@ -145,12 +155,13 @@ function OwnerShell() {
         {tab === 'orders' && <OrdersView />}
         {tab === 'menu' && <MenuView />}
         {tab === 'inventory' && <InventoryView />}
+        {tab === 'money' && <MoneyView />}
         {tab === 'kitchen' && <KitchenView />}
       </main>
 
       {/* Safe-area bottom navigation */}
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md">
-        <div className="mx-auto grid h-16 max-w-2xl grid-cols-4">
+        <div className="mx-auto grid h-16 max-w-2xl grid-cols-5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = tab === item.key;
