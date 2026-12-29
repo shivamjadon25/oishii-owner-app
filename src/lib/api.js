@@ -69,6 +69,38 @@ export function removeExpense(id) {
   return request(`/api/expenses/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
 
+export function fetchLoans() {
+  return request('/api/loans');
+}
+
+export function createLoanParty(payload) {
+  return request('/api/loans/parties', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export function updateLoanParty(id, payload) {
+  return request(`/api/loans/parties/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function removeLoanParty(id) {
+  return request(`/api/loans/parties/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export function addLoanTransaction(payload) {
+  return request('/api/loans/transactions', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function removeLoanTransaction(id) {
+  return request(`/api/loans/transactions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
 export function createInventory(payload) {
   return request('/api/inventory', { method: 'POST', body: JSON.stringify(payload) });
 }
