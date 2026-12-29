@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useOwner } from '../context/OwnerContext';
 import { formatINR, isSameDay } from '../lib/format';
+import PoweredBy from '../components/PoweredBy';
 
 export default function KitchenView() {
   const {
@@ -356,6 +357,8 @@ export default function KitchenView() {
         <Lock className="h-3.5 w-3.5" />
         Lock Owner App
       </button>
+
+      <PoweredBy className="pt-2 pb-1" />
     </div>
   );
 }

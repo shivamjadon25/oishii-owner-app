@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Delete } from 'lucide-react';
 import { OWNER_PIN } from '../lib/api';
+import PoweredBy from './PoweredBy';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
@@ -63,33 +64,36 @@ export default function PinLockScreen({ onUnlock }) {
         )}
       </div>
 
-      <div className="grid w-full max-w-xs grid-cols-3 gap-3 pb-4">
-        {KEYS.map((k, idx) => {
-          if (k === '') return <div key={idx} />;
-          if (k === 'del') {
+      <div className="flex w-full flex-col items-center gap-4 pb-2">
+        <div className="grid w-full max-w-xs grid-cols-3 gap-3">
+          {KEYS.map((k, idx) => {
+            if (k === '') return <div key={idx} />;
+            if (k === 'del') {
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => press('del')}
+                  className="flex h-16 items-center justify-center rounded-2xl bg-paper text-ink transition active:scale-95 active:bg-line"
+                  aria-label="Backspace"
+                >
+                  <Delete className="h-6 w-6" />
+                </button>
+              );
+            }
             return (
               <button
                 key={k}
                 type="button"
-                onClick={() => press('del')}
-                className="flex h-16 items-center justify-center rounded-2xl bg-paper text-ink transition active:scale-95 active:bg-line"
-                aria-label="Backspace"
+                onClick={() => press(k)}
+                className="flex h-16 items-center justify-center rounded-2xl border border-line bg-surface font-display text-2xl font-bold text-ink shadow-card transition active:scale-95 active:bg-paper"
               >
-                <Delete className="h-6 w-6" />
+                {k}
               </button>
             );
-          }
-          return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => press(k)}
-              className="flex h-16 items-center justify-center rounded-2xl border border-line bg-surface font-display text-2xl font-bold text-ink shadow-card transition active:scale-95 active:bg-paper"
-            >
-              {k}
-            </button>
-          );
-        })}
+          })}
+        </div>
+        <PoweredBy />
       </div>
     </div>
   );
