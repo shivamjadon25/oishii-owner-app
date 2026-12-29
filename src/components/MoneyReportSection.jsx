@@ -125,7 +125,7 @@ export default function MoneyReportSection({
             </div>
             <div
               className={`mt-1 font-display text-xl font-bold ${
-                stats.netProfit >= 0 ? 'text-matcha' : 'text-red-700'
+                stats.netProfit >= 0 ? 'text-matcha' : 'text-vermilion'
               }`}
             >
               {stats.netProfit >= 0 ? '+' : '−'}
@@ -143,7 +143,7 @@ export default function MoneyReportSection({
             </div>
             <div
               className={`mt-1 font-display text-xl font-bold ${
-                stats.cashBalance >= 0 ? 'text-ink' : 'text-red-700'
+                stats.cashBalance >= 0 ? 'text-ink' : 'text-vermilion'
               }`}
             >
               {stats.cashBalance >= 0 ? '' : '−'}
@@ -172,9 +172,9 @@ export default function MoneyReportSection({
             <span className="text-muted">Total Repaid</span>
             <span className="font-bold text-ink">{formatINR(stats.totalRepaid)}</span>
           </div>
-          <div className="flex justify-between rounded-xl bg-red-50 px-3 py-2">
-            <span className="font-bold text-red-900">Remaining To Pay</span>
-            <span className="font-extrabold text-red-700">
+          <div className="flex justify-between rounded-xl bg-vermilion/10 px-3 py-2">
+            <span className="font-bold text-vermilion">Remaining To Pay</span>
+            <span className="font-extrabold text-vermilion">
               {formatINR(stats.remainingToPay)}
             </span>
           </div>
@@ -241,13 +241,13 @@ export default function MoneyReportSection({
                 <div key={name}>
                   <div className="flex justify-between text-xs font-semibold">
                     <span className="text-ink">{name}</span>
-                    <span className="text-red-700">
+                    <span className="text-vermilion">
                       {formatINR(val)} ({pct}%)
                     </span>
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper">
                     <div
-                      className="h-full rounded-full bg-red-600"
+                      className="h-full rounded-full bg-vermilion"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

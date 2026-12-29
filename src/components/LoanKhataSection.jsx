@@ -324,7 +324,7 @@ export default function LoanKhataSection({
             <button
               type="button"
               onClick={() => handleDeleteParty(selectedParty)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-muted hover:bg-red-50 hover:text-red-700"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-muted hover:bg-vermilion/10 hover:text-vermilion"
               aria-label="Delete party"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -351,10 +351,10 @@ export default function LoanKhataSection({
             <div className="mt-3">
               {selectedParty.toGive > 0 ? (
                 <>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-red-700">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-vermilion">
                     You&apos;ll Give
                   </div>
-                  <div className="font-display text-3xl font-bold text-red-700">
+                  <div className="font-display text-3xl font-bold text-vermilion">
                     {formatINR(selectedParty.toGive)}
                   </div>
                 </>
@@ -392,7 +392,7 @@ export default function LoanKhataSection({
               </div>
             </div>
             <div className="px-3 py-2.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-red-700">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-vermilion">
                 Total Gave (Out)
               </div>
               <div className="text-sm font-extrabold text-ink">
@@ -407,7 +407,7 @@ export default function LoanKhataSection({
           <button
             type="button"
             onClick={() => openTxModal('out')}
-            className="flex items-center justify-center gap-1.5 rounded-2xl bg-red-600 py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.98]"
+            className="flex items-center justify-center gap-1.5 rounded-2xl bg-vermilion py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.98]"
           >
             <ArrowUpRight className="h-4 w-4" />
             You Gave ₹
@@ -449,7 +449,7 @@ export default function LoanKhataSection({
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
                         <span>{tx.date}</span>
                         {tx.isInterest && (
-                          <span className="rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-900">
+                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amberwarm">
                             Interest
                           </span>
                         )}
@@ -479,7 +479,7 @@ export default function LoanKhataSection({
                     <div className="flex shrink-0 items-center gap-2">
                       <span
                         className={`text-sm font-extrabold ${
-                          isIn ? 'text-matcha' : 'text-red-700'
+                          isIn ? 'text-matcha' : 'text-vermilion'
                         }`}
                       >
                         {isIn ? '+' : '−'}
@@ -488,7 +488,7 @@ export default function LoanKhataSection({
                       <button
                         type="button"
                         onClick={() => handleDeleteTx(tx)}
-                        className="rounded-full p-1.5 text-muted hover:bg-red-50 hover:text-red-700"
+                        className="rounded-full p-1.5 text-muted hover:bg-vermilion/10 hover:text-vermilion"
                         aria-label="Delete entry"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -504,19 +504,19 @@ export default function LoanKhataSection({
         {/* Transaction Modal */}
         {txDir && (
           <div
-            className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-xs"
+            className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
             onClick={() => setTxDir(null)}
           >
             <form
               onSubmit={handleSaveTx}
               onClick={(e) => e.stopPropagation()}
-              className="animate-sheet-up pb-safe flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-surface p-5 shadow-2xl"
+              className="animate-sheet-up pb-safe flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-[28px] bg-paper p-5 shadow-sheet"
             >
               <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-line" />
               <div className="flex items-center justify-between">
                 <h3
                   className={`font-display text-xl font-bold ${
-                    txDir === 'in' ? 'text-matcha' : 'text-red-700'
+                    txDir === 'in' ? 'text-matcha' : 'text-vermilion'
                   }`}
                 >
                   {txDir === 'in'
@@ -627,7 +627,7 @@ export default function LoanKhataSection({
                 </label>
 
                 {txError && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+                  <div className="rounded-xl border border-vermilion/30 bg-vermilion/10 px-3 py-2 text-xs font-medium text-vermilion">
                     {txError}
                   </div>
                 )}
@@ -636,7 +636,7 @@ export default function LoanKhataSection({
                   type="submit"
                   disabled={txBusy}
                   className={`inline-flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-60 ${
-                    txDir === 'in' ? 'bg-matcha' : 'bg-red-600'
+                    txDir === 'in' ? 'bg-matcha' : 'bg-vermilion'
                   }`}
                 >
                   {txBusy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -672,7 +672,7 @@ export default function LoanKhataSection({
             <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
               You&apos;ll Give
             </div>
-            <div className="mt-1 font-display text-2xl font-bold text-red-700">
+            <div className="mt-1 font-display text-2xl font-bold text-vermilion">
               {formatINR(totals.youWillGive)}
             </div>
           </div>
@@ -684,7 +684,7 @@ export default function LoanKhataSection({
         <button
           type="button"
           onClick={() => openNewPartyModal('borrowed')}
-          className="flex items-center justify-center gap-1.5 rounded-2xl bg-red-600 py-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.98]"
+          className="flex items-center justify-center gap-1.5 rounded-2xl bg-vermilion py-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.98]"
         >
           <UserPlus className="h-4 w-4" />
           + Loan Taken
@@ -724,7 +724,7 @@ export default function LoanKhataSection({
               onClick={() => setFilterType(f.key)}
               className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
                 filterType === f.key
-                  ? 'bg-ink text-white shadow-sm'
+                  ? 'bg-ink text-paper shadow-pill'
                   : 'border border-line bg-surface text-muted'
               }`}
             >
@@ -758,7 +758,7 @@ export default function LoanKhataSection({
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold text-white ${
-                      p.type === 'borrowed' ? 'bg-red-600' : 'bg-matcha'
+                      p.type === 'borrowed' ? 'bg-vermilion' : 'bg-matcha'
                     }`}
                   >
                     {p.name.trim().slice(0, 1).toUpperCase()}
@@ -779,10 +779,10 @@ export default function LoanKhataSection({
                 <div className="shrink-0 text-right">
                   {p.toGive > 0 ? (
                     <>
-                      <div className="text-sm font-extrabold text-red-700">
+                      <div className="text-sm font-extrabold text-vermilion">
                         {formatINR(p.toGive)}
                       </div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-red-700/80">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-vermilion/80">
                         You&apos;ll give
                       </div>
                     </>
@@ -808,13 +808,13 @@ export default function LoanKhataSection({
       {/* Add / Edit Party Modal */}
       {partyModalOpen && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-xs"
+          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
           onClick={() => setPartyModalOpen(false)}
         >
           <form
             onSubmit={handleSaveParty}
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet-up pb-safe flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-surface p-5 shadow-2xl"
+            className="animate-sheet-up pb-safe flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-[28px] bg-paper p-5 shadow-sheet"
           >
             <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-line" />
             <div className="flex items-center justify-between">
@@ -838,7 +838,7 @@ export default function LoanKhataSection({
                   onClick={() => setPartyType('borrowed')}
                   className={`rounded-xl py-2 text-xs font-bold transition ${
                     partyType === 'borrowed'
-                      ? 'bg-red-600 text-white shadow-sm'
+                      ? 'bg-vermilion text-white shadow-sm'
                       : 'text-muted'
                   }`}
                 >
@@ -909,7 +909,7 @@ export default function LoanKhataSection({
               </div>
 
               {partyError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+                <div className="rounded-xl border border-vermilion/30 bg-vermilion/10 px-3 py-2 text-xs font-medium text-vermilion">
                   {partyError}
                 </div>
               )}

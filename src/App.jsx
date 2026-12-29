@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
-import { StatusBar, Style } from '@capacitor/status-bar';
+import { useState } from 'react';
 import {
   BellRing,
   ChefHat,
@@ -10,7 +8,9 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import BucketLoader from './components/BucketLoader';
 import PinLockScreen from './components/PinLockScreen';
+import ThemeToggle from './components/ThemeToggle';
 import { OwnerProvider, useOwner } from './context/OwnerContext';
 import { formatINR } from './lib/format';
 import InventoryView from './views/InventoryView';
@@ -27,20 +27,13 @@ function OwnerShell() {
     pendingCount,
     lowStockCount,
     settings,
+    loading,
     newOrderToast,
     dismissOrderToast,
     notifPermission,
     requestNotifPermission,
   } = useOwner();
   const [tab, setTab] = useState('orders');
-
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-      StatusBar.setStyle({ style: Style.Light }).catch(() => {});
-      StatusBar.setBackgroundColor({ color: '#FAF7F2' }).catch(() => {});
-    }
-  }, []);
 
   if (!unlocked) {
     return <PinLockScreen onUnlock={unlock} />;
@@ -58,37 +51,48 @@ function OwnerShell() {
 
   return (
     <div className="min-h-[100dvh] bg-paper text-ink">
-      {/* Safe-area top bar (never overlaps Android/iOS notification bar) */}
-      <header className="pt-safe-header sticky top-0 z-40 border-b border-line/80 bg-paper/95 backdrop-blur-md">
-        <div className="flex h-14 items-center justify-between px-4">
+      {/* Safe-area frosted header matching customer website */}
+      <header className="pt-safe-header sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
               src="/logo.jpg"
               alt="Oishii Cloud Box"
               className="h-9 w-9 shrink-0 rounded-xl bg-[#fbf8f3] object-contain shadow-sm"
             />
-            <div className="min-w-0 leading-tight">
-              <div className="truncate font-display text-base font-bold text-ink">
-                Oishii Owner
+            <div className="min-w-0 leading-none">
+              <div className="truncate font-display text-[17px] font-extrabold tracking-tight text-ink">
+                Oishii<span className="text-vermilion">.</span>{' '}
+                <span className="text-xs font-semibold text-muted">Owner</span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    connected ? 'bg-matcha animate-pulse' : 'bg-amber-500'
-                  }`}
-                />
+              <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-muted">
+                <span className="relative flex h-1.5 w-1.5 shrink-0">
+                  {connected && (
+                    <span className="animate-ping-soft absolute inline-flex h-full w-full rounded-full bg-matcha" />
+                  )}
+                  <span
+                    className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
+                      connected ? 'bg-matcha' : 'bg-amber-500'
+                    }`}
+                  />
+                </span>
                 <span>{connected ? 'Live' : 'Reconnecting…'}</span>
               </div>
             </div>
           </div>
 
-          <span
-            className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
-              isOpen ? 'bg-matcha/10 text-matcha' : 'bg-red-100 text-red-700'
-            }`}
-          >
-            {isOpen ? 'Open' : 'Closed'}
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                isOpen
+                  ? 'bg-matcha/15 text-matcha'
+                  : 'bg-vermilion/15 text-vermilion'
+              }`}
+            >
+              {isOpen ? 'Open' : 'Closed'}
+            </span>
+            <ThemeToggle className="h-8 w-8 border border-line bg-surface" />
+          </div>
         </div>
       </header>
 
@@ -100,18 +104,18 @@ function OwnerShell() {
               setTab('orders');
               dismissOrderToast();
             }}
-            className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-vermilion/40 bg-ink px-4 py-3 text-white shadow-2xl"
+            className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-paper shadow-lift"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-vermilion text-white animate-pulse">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-vermilion text-white">
                 <BellRing className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <div className="truncate text-sm font-bold">
+                <div className="tabular-nums truncate text-sm font-bold">
                   New Order #{newOrderToast.id} · {formatINR(newOrderToast.total)}
                 </div>
-                <div className="truncate text-[11px] text-white/75">
-                  {newOrderToast.customerName} — tap to view &amp; accept
+                <div className="truncate text-[11px] opacity-75">
+                  {newOrderToast.customerName} · Tap to view &amp; accept
                 </div>
               </div>
             </div>
@@ -121,7 +125,7 @@ function OwnerShell() {
                 e.stopPropagation();
                 dismissOrderToast();
               }}
-              className="rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white"
+              className="rounded-full p-1 opacity-70 transition hover:bg-paper/10 hover:opacity-100"
               aria-label="Dismiss"
             >
               <X className="h-4 w-4" />
@@ -132,10 +136,10 @@ function OwnerShell() {
 
       {/* Optional Enable Notifications Banner */}
       {notifPermission !== 'granted' && notifPermission !== 'unsupported' && (
-        <div className="mx-auto max-w-2xl px-4 pt-3 animate-fade-in">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300/70 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+        <div className="animate-fade-in mx-auto max-w-2xl px-4 pt-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
             <div className="flex items-center gap-2">
-              <BellRing className="h-4 w-4 shrink-0 text-amber-700" />
+              <BellRing className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <span className="font-medium">
                 Enable notifications to hear new orders immediately.
               </span>
@@ -143,7 +147,7 @@ function OwnerShell() {
             <button
               type="button"
               onClick={requestNotifPermission}
-              className="shrink-0 rounded-full bg-amber-700 px-3 py-1 text-[11px] font-bold text-white active:scale-95"
+              className="shrink-0 rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold text-white transition active:scale-95"
             >
               Allow
             </button>
@@ -151,16 +155,22 @@ function OwnerShell() {
         </div>
       )}
 
-      <main key={tab} className="mx-auto max-w-2xl animate-fade-up">
-        {tab === 'orders' && <OrdersView />}
-        {tab === 'menu' && <MenuView />}
-        {tab === 'inventory' && <InventoryView />}
-        {tab === 'money' && <MoneyView />}
-        {tab === 'kitchen' && <KitchenView />}
-      </main>
+      {loading && !settings ? (
+        <div className="flex min-h-[60dvh] items-center justify-center">
+          <BucketLoader size={80} label="Loading Oishii Owner" />
+        </div>
+      ) : (
+        <main key={tab} className="mx-auto max-w-2xl animate-fade-up">
+          {tab === 'orders' && <OrdersView />}
+          {tab === 'menu' && <MenuView />}
+          {tab === 'inventory' && <InventoryView />}
+          {tab === 'money' && <MoneyView />}
+          {tab === 'kitchen' && <KitchenView />}
+        </main>
+      )}
 
-      {/* Safe-area bottom navigation */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md">
+      {/* Safe-area bottom navigation matching website */}
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line/90 bg-paper/95 backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-2xl grid-cols-5">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -170,21 +180,24 @@ function OwnerShell() {
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition ${
+                className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition active:scale-90 ${
                   active ? 'text-vermilion' : 'text-muted'
                 }`}
               >
                 <span className="relative">
-                  <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.9} />
+                  <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
                   {item.badge > 0 && (
-                    <span className="animate-pop absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-vermilion px-1 text-[10px] font-bold leading-none text-white">
+                    <span
+                      key={item.badge}
+                      className="animate-pop tabular-nums absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-vermilion px-1 text-[10px] font-bold leading-none text-white"
+                    >
                       {item.badge}
                     </span>
                   )}
                 </span>
                 <span>{item.label}</span>
                 {active && (
-                  <span className="absolute top-0 h-[2px] w-10 rounded-full bg-vermilion" />
+                  <span className="absolute top-0 h-[2.5px] w-8 rounded-full bg-vermilion" />
                 )}
               </button>
             );

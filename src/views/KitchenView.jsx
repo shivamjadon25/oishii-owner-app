@@ -3,13 +3,16 @@ import {
   Clock,
   Loader2,
   Lock,
+  Moon,
   Plus,
   Power,
+  Sun,
   Trash2,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
 import { useOwner } from '../context/OwnerContext';
+import { useTheme } from '../context/ThemeContext';
 import { formatINR, isSameDay } from '../lib/format';
 import PoweredBy from '../components/PoweredBy';
 
@@ -24,6 +27,7 @@ export default function KitchenView() {
     removeEarning,
     lock,
   } = useOwner();
+  const { isDark, setTheme } = useTheme();
 
   const [openTime, setOpenTime] = useState('17:00');
   const [closeTime, setCloseTime] = useState('02:00');
@@ -98,10 +102,10 @@ export default function KitchenView() {
     <div className="pb-safe-page space-y-4 px-4 pt-3">
       {/* Big Kitchen Open/Close Card */}
       <section
-        className={`rounded-2xl border p-5 shadow-card ${
+        className={`rounded-3xl border p-5 shadow-soft ${
           isOpen
             ? 'border-matcha/40 bg-matcha text-white'
-            : 'border-red-300 bg-red-600 text-white'
+            : 'border-vermilion/40 bg-vermilion text-white'
         }`}
       >
         <div className="flex items-center justify-between gap-3">
@@ -141,7 +145,7 @@ export default function KitchenView() {
           </div>
         </div>
         <div className="rounded-2xl border border-line bg-surface p-3 shadow-card">
-          <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-red-700">
+          <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-vermilion">
             <TrendingDown className="h-3 w-3" />
             Expenses
           </div>
@@ -153,7 +157,7 @@ export default function KitchenView() {
           <div className="text-[10px] font-bold uppercase text-muted">Profit</div>
           <div
             className={`mt-1 truncate font-display text-base font-bold sm:text-lg ${
-              todayProfit >= 0 ? 'text-matcha' : 'text-red-700'
+              todayProfit >= 0 ? 'text-matcha' : 'text-vermilion'
             }`}
           >
             {formatINR(todayProfit)}
@@ -170,7 +174,7 @@ export default function KitchenView() {
               onClick={() => setLedgerTab('earnings')}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 ledgerTab === 'earnings'
-                  ? 'bg-ink text-white shadow-sm'
+                  ? 'bg-ink text-paper shadow-pill'
                   : 'text-muted'
               }`}
             >
@@ -181,7 +185,7 @@ export default function KitchenView() {
               onClick={() => setLedgerTab('expenses')}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 ledgerTab === 'expenses'
-                  ? 'bg-ink text-white shadow-sm'
+                  ? 'bg-ink text-paper shadow-pill'
                   : 'text-muted'
               }`}
             >
@@ -254,7 +258,7 @@ export default function KitchenView() {
                     <button
                       type="button"
                       onClick={() => removeEarning(earn.id)}
-                      className="p-1 text-muted hover:text-red-700"
+                      className="p-1 text-muted hover:text-vermilion"
                       aria-label="Delete earning"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -280,13 +284,13 @@ export default function KitchenView() {
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="font-bold text-red-700">
+                  <span className="font-bold text-vermilion">
                     -{formatINR(exp.amount)}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeExpense(exp.id)}
-                    className="p-1 text-muted hover:text-red-700"
+                    className="p-1 text-muted hover:text-vermilion"
                     aria-label="Delete expense"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -342,12 +346,57 @@ export default function KitchenView() {
         <button
           type="submit"
           disabled={savingHours}
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-2.5 text-xs font-bold text-white transition active:scale-[0.99] disabled:opacity-60"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink py-2.5 text-xs font-bold text-paper transition active:scale-[0.98] disabled:opacity-60"
         >
           {savingHours && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {savingHours ? 'Saving...' : 'Save Hours'}
         </button>
       </form>
+
+      {/* Appearance Light / Dark switcher with gliding thumb */}
+      <section className="flex items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-4 shadow-card">
+        <div>
+          <div className="font-display text-sm font-bold text-ink">Appearance</div>
+          <p className="text-[11px] text-muted">Warm light or espresso dark mode</p>
+        </div>
+        <div className="relative inline-grid grid-cols-2 rounded-full bg-paper-deep p-1">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-1 left-0 top-1 w-[calc(50%-4px)] rounded-full bg-surface shadow-pill transition-transform duration-300 ease-spring"
+            style={{
+              transform: isDark ? 'translateX(calc(100% + 4px))' : 'translateX(4px)',
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+              !isDark ? 'text-ink' : 'text-muted'
+            }`}
+          >
+            <Sun
+              className={`h-3.5 w-3.5 transition-transform duration-500 ease-bounce ${
+                !isDark ? 'rotate-0 text-amber-500' : 'rotate-90'
+              }`}
+            />
+            Light
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+              isDark ? 'text-ink' : 'text-muted'
+            }`}
+          >
+            <Moon
+              className={`h-3.5 w-3.5 transition-transform duration-500 ease-bounce ${
+                isDark ? 'rotate-0 text-amber-400' : '-rotate-45'
+              }`}
+            />
+            Dark
+          </button>
+        </div>
+      </section>
 
       <button
         type="button"

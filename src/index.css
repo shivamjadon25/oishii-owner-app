@@ -2,15 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --c-paper: 250 246 240;
+  --c-paper-deep: 242 234 224;
+  --c-surface: 255 255 255;
+  --c-ink: 26 20 18;
+  --c-muted: 110 96 85;
+  --c-line: 230 219 208;
+  --c-vermilion: 185 28 28;
+  --c-vermilion-dark: 153 27 27;
+  --c-matcha: 35 102 66;
+  --c-amberwarm: 180 83 9;
+  color-scheme: light;
+}
+
+.dark {
+  --c-paper: 21 17 15;
+  --c-paper-deep: 35 29 25;
+  --c-surface: 28 23 20;
+  --c-ink: 246 239 230;
+  --c-muted: 176 161 148;
+  --c-line: 54 45 38;
+  --c-vermilion: 224 62 54;
+  --c-vermilion-dark: 196 45 38;
+  --c-matcha: 74 185 123;
+  --c-amberwarm: 238 168 58;
+  color-scheme: dark;
+}
+
 @layer base {
   html,
   body {
-    background-color: #faf7f2;
-    color: #1c1917;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: rgb(var(--c-paper));
+    color: rgb(var(--c-ink));
+    font-family: 'DM Sans', system-ui, sans-serif;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 65% 42% at 86% -4%, rgba(185, 28, 28, 0.08), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 8% 12%, rgba(217, 119, 6, 0.045), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 65% 42% at 86% -4%, rgba(224, 62, 54, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 8% 12%, rgba(217, 119, 6, 0.06), transparent 70%);
+  }
+}
+
+/* Smooth full-page crossfade when toggling Light / Dark mode */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 380ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Safe-area utilities for Android/iOS notification bar, notch & gesture nav */
@@ -24,7 +77,7 @@
   padding-bottom: max(env(safe-area-inset-bottom), 8px);
 }
 .pb-safe-page {
-  padding-bottom: calc(5.5rem + max(env(safe-area-inset-bottom), 8px));
+  padding-bottom: calc(5.8rem + max(env(safe-area-inset-bottom), 8px));
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -35,15 +88,27 @@
   scrollbar-width: none;
 }
 
-/* Smooth app animations */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Receipt perforated edge */
+.receipt-edge {
+  background-image: linear-gradient(to right, rgb(var(--c-line)) 55%, transparent 45%);
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
+}
+
+/* Motion system matching Oishii customer website */
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -59,34 +124,45 @@
 @keyframes sheetUp {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translate3d(0, 30px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes toastDown {
   from {
     opacity: 0;
-    transform: translateY(-20px) scale(0.97);
+    transform: translate3d(0, -22px, 0) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes popIn {
+@keyframes popSpring {
   0% {
-    transform: scale(0.85);
+    transform: scale(0.72);
   }
-  65% {
-    transform: scale(1.06);
+  55% {
+    transform: scale(1.14);
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes pingSoft {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%, 100% {
+    transform: scale(2.3);
+    opacity: 0;
   }
 }
 
@@ -108,8 +184,27 @@
   }
 }
 
+@keyframes steamWave {
+  0% {
+    opacity: 0.25;
+    transform: translateY(4px) translateX(0px) scaleY(0.88);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-2px) translateX(1.5px) scaleY(1.06);
+  }
+  75% {
+    opacity: 0.85;
+    transform: translateY(-6px) translateX(-1px) scaleY(1.02);
+  }
+  100% {
+    opacity: 0.15;
+    transform: translateY(-10px) translateX(0.5px) scaleY(0.92);
+  }
+}
+
 .animate-fade-up {
-  animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-in {
@@ -117,17 +212,52 @@
 }
 
 .animate-sheet-up {
-  animation: sheetUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sheetUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-toast-down {
-  animation: toastDown 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: toastDown 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-pop {
-  animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: popSpring 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-ping-soft {
+  animation: pingSoft 1.85s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .animate-shake {
   animation: shake 0.36s ease-in-out both;
+}
+
+.animate-steam {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: steamWave 1.5s ease-in-out infinite;
+}
+
+.animate-steam-1 {
+  animation-delay: 0s;
+}
+
+.animate-steam-2 {
+  animation-delay: 0.35s;
+}
+
+.animate-steam-3 {
+  animation-delay: 0.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-sheet-up,
+  .animate-toast-down,
+  .animate-pop,
+  .animate-ping-soft,
+  .animate-shake,
+  .animate-steam {
+    animation: none !important;
+  }
 }

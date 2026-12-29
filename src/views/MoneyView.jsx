@@ -305,7 +305,7 @@ export default function MoneyView() {
               type="button"
               onClick={() => setSubTab(t.key)}
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition ${
-                active ? 'bg-ink text-white shadow-sm' : 'text-muted hover:text-ink'
+                active ? 'bg-ink text-paper shadow-pill' : 'text-muted hover:text-ink'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -372,20 +372,20 @@ export default function MoneyView() {
                 Cash in Hand ({periodLabel})
               </div>
               <div
-                className={`mt-1 font-display text-3xl font-bold tracking-tight ${
-                  summary.cashBalance >= 0 ? 'text-matcha' : 'text-red-700'
+                className={`tabular-nums mt-1 font-display text-3xl font-extrabold tracking-tight ${
+                  summary.cashBalance >= 0 ? 'text-matcha' : 'text-vermilion'
                 }`}
               >
                 {summary.cashBalance >= 0 ? '+' : '−'}
                 {formatINR(Math.abs(summary.cashBalance))}
               </div>
-              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+              <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-paper-deep px-2.5 py-0.5 text-[11px] font-semibold text-muted">
                 <TrendingUp className="h-3 w-3 text-matcha" />
                 Real Profit:{' '}
                 <span
-                  className={
-                    summary.businessProfit >= 0 ? 'text-matcha' : 'text-red-700'
-                  }
+                  className={`tabular-nums ${
+                    summary.businessProfit >= 0 ? 'text-matcha' : 'text-vermilion'
+                  }`}
                 >
                   {summary.businessProfit >= 0 ? '+' : '−'}
                   {formatINR(Math.abs(summary.businessProfit))}
@@ -399,16 +399,16 @@ export default function MoneyView() {
                   <ArrowDownLeft className="h-3.5 w-3.5" />
                   Total In
                 </div>
-                <div className="mt-0.5 text-sm font-extrabold text-ink">
+                <div className="tabular-nums mt-0.5 text-sm font-extrabold text-ink">
                   {formatINR(summary.totalIn)}
                 </div>
               </div>
               <div className="px-4 py-2.5 text-center">
-                <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-red-700">
+                <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-vermilion">
                   <ArrowUpRight className="h-3.5 w-3.5" />
                   Total Out
                 </div>
-                <div className="mt-0.5 text-sm font-extrabold text-ink">
+                <div className="tabular-nums mt-0.5 text-sm font-extrabold text-ink">
                   {formatINR(summary.totalOut)}
                 </div>
               </div>
@@ -424,9 +424,9 @@ export default function MoneyView() {
                   <HandCoins className="h-3.5 w-3.5 text-vermilion" />
                   Loans
                 </span>
-                <span className="flex items-center gap-2.5 font-bold">
+                <span className="tabular-nums flex items-center gap-2.5 font-bold">
                   {summary.loanToPay > 0 && (
-                    <span className="text-red-700">
+                    <span className="text-vermilion">
                       Pay {formatINR(summary.loanToPay)}
                     </span>
                   )}
@@ -445,7 +445,7 @@ export default function MoneyView() {
             <button
               type="button"
               onClick={() => openModal('in')}
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-matcha py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.98]"
+              className="flex items-center justify-center gap-1.5 rounded-2xl bg-matcha py-3.5 text-sm font-bold text-white shadow-soft transition active:scale-[0.98]"
             >
               <ArrowDownLeft className="h-4 w-4" />
               Cash In
@@ -453,7 +453,7 @@ export default function MoneyView() {
             <button
               type="button"
               onClick={() => openModal('out')}
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-red-600 py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.98]"
+              className="flex items-center justify-center gap-1.5 rounded-2xl bg-vermilion py-3.5 text-sm font-bold text-white shadow-soft transition active:scale-[0.98]"
             >
               <ArrowUpRight className="h-4 w-4" />
               Cash Out
@@ -461,7 +461,7 @@ export default function MoneyView() {
             <button
               type="button"
               onClick={() => setSubTab('loans')}
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-ink px-4 py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.98]"
+              className="flex items-center justify-center gap-1.5 rounded-2xl bg-ink px-4 py-3.5 text-sm font-bold text-paper shadow-soft transition active:scale-[0.98]"
             >
               <HandCoins className="h-4 w-4" />
               Loan
@@ -527,10 +527,10 @@ export default function MoneyView() {
                         <span
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                             isLoan
-                              ? 'bg-amber-100 text-amber-800'
+                              ? 'bg-amber-500/15 text-amberwarm'
                               : isIn
-                              ? 'bg-matcha/10 text-matcha'
-                              : 'bg-red-100 text-red-700'
+                              ? 'bg-matcha/15 text-matcha'
+                              : 'bg-vermilion/15 text-vermilion'
                           }`}
                         >
                           {isLoan ? (
@@ -550,8 +550,8 @@ export default function MoneyView() {
                             <span
                               className={`rounded px-1.5 py-0.5 font-semibold ${
                                 isLoan
-                                  ? 'bg-amber-100/80 text-amber-900'
-                                  : 'bg-paper text-muted'
+                                  ? 'bg-amber-500/15 text-amberwarm'
+                                  : 'bg-paper-deep text-muted'
                               }`}
                             >
                               {entry.tag}
@@ -572,8 +572,8 @@ export default function MoneyView() {
 
                       <div className="flex shrink-0 items-center gap-2">
                         <span
-                          className={`text-sm font-extrabold ${
-                            isIn ? 'text-matcha' : 'text-red-700'
+                          className={`tabular-nums text-sm font-extrabold ${
+                            isIn ? 'text-matcha' : 'text-vermilion'
                           }`}
                         >
                           {isIn ? '+' : '−'}
@@ -582,7 +582,7 @@ export default function MoneyView() {
                         <button
                           type="button"
                           onClick={() => handleDelete(entry)}
-                          className="rounded-full p-1.5 text-muted hover:bg-red-50 hover:text-red-700"
+                          className="rounded-full p-1.5 text-muted hover:bg-vermilion/10 hover:text-vermilion"
                           aria-label="Delete entry"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -600,13 +600,13 @@ export default function MoneyView() {
       {/* Cash In / Cash Out Bottom Sheet */}
       {modalType && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-xs"
+          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
           onClick={() => setModalType(null)}
         >
           <form
             onSubmit={handleSave}
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet-up pb-safe flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-surface p-5 shadow-2xl"
+            className="animate-sheet-up pb-safe flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-[28px] bg-paper p-5 shadow-sheet"
           >
             <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-line" />
             <div className="flex items-center justify-between">
@@ -671,8 +671,8 @@ export default function MoneyView() {
                       onClick={() => setCategory(cat)}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                         category === cat
-                          ? 'border-ink bg-ink text-white'
-                          : 'border-line bg-paper text-muted'
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-line bg-surface text-muted'
                       }`}
                     >
                       {cat}
@@ -706,7 +706,7 @@ export default function MoneyView() {
               </div>
 
               {formError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+                <div className="rounded-xl border border-vermilion/30 bg-vermilion/10 px-3 py-2 text-xs font-medium text-vermilion">
                   {formError}
                 </div>
               )}

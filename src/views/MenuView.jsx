@@ -38,7 +38,7 @@ export default function MenuView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search menu..."
-            className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-base text-ink focus:border-vermilion focus:outline-none"
+            className="w-full rounded-full border border-line bg-surface py-2.5 pl-10 pr-4 text-base text-ink focus:border-vermilion focus:outline-none sm:text-sm"
           />
         </div>
         <button
@@ -47,7 +47,7 @@ export default function MenuView() {
             setEditing(null);
             setModalOpen(true);
           }}
-          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-vermilion px-4 text-xs font-bold text-white shadow-sm active:scale-95"
+          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-vermilion px-4 text-xs font-bold text-white shadow-soft transition active:scale-95"
         >
           <Plus className="h-4 w-4" />
           Add Dish
@@ -56,9 +56,9 @@ export default function MenuView() {
 
       <div className="mt-4 space-y-3">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-surface p-10 text-center">
+          <div className="rounded-3xl border border-line bg-surface p-10 text-center shadow-card">
             <UtensilsCrossed className="mx-auto h-8 w-8 text-muted" />
-            <p className="mt-2 font-display text-lg font-semibold text-ink">
+            <p className="mt-3 font-display text-lg font-bold text-ink">
               {dishes.length === 0 ? 'No dishes yet' : 'No matching dishes'}
             </p>
             <p className="mt-1 text-xs text-muted">
@@ -66,22 +66,23 @@ export default function MenuView() {
             </p>
           </div>
         ) : (
-          filtered.map((dish) => (
+          filtered.map((dish, idx) => (
             <article
               key={dish.id}
-              className="rounded-2xl border border-line bg-surface p-3.5 shadow-card"
+              style={{ animationDelay: `${Math.min(idx, 7) * 35}ms` }}
+              className="animate-fade-up rounded-3xl border border-line bg-surface p-3.5 shadow-card"
             >
               <div className="flex items-start gap-3">
                 {dish.image ? (
                   <img
                     src={dish.image}
                     alt={dish.name}
-                    className={`h-16 w-16 shrink-0 rounded-xl object-cover ${
+                    className={`h-16 w-16 shrink-0 rounded-2xl object-cover ${
                       !dish.inStock ? 'grayscale opacity-65' : ''
                     }`}
                   />
                 ) : (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-paper text-muted">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-paper-deep text-muted">
                     <UtensilsCrossed className="h-5 w-5" />
                   </div>
                 )}
@@ -97,7 +98,7 @@ export default function MenuView() {
                         setEditing(dish);
                         setModalOpen(true);
                       }}
-                      className="rounded-full bg-paper p-1.5 text-muted hover:text-ink"
+                      className="rounded-full bg-paper-deep p-1.5 text-muted transition hover:text-ink"
                       aria-label="Edit dish"
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -106,11 +107,11 @@ export default function MenuView() {
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-muted">
                     <span>{dish.category}</span>
                     <span>·</span>
-                    <span className="font-bold text-ink">
+                    <span className="tabular-nums font-bold text-ink">
                       {formatINR(dish.sellingPrice)}
                     </span>
                     <span>·</span>
-                    <span>{dish.prepTimeMins || 15}m</span>
+                    <span className="tabular-nums">{dish.prepTimeMins || 15}m</span>
                   </div>
                 </div>
               </div>
@@ -122,8 +123,8 @@ export default function MenuView() {
                   onClick={() => updateDish(dish.id, { inStock: !dish.inStock })}
                   className={`flex-1 rounded-full py-2 text-xs font-bold transition active:scale-[0.98] ${
                     dish.inStock
-                      ? 'bg-matcha/10 text-matcha'
-                      : 'bg-red-100 text-red-700'
+                      ? 'bg-matcha/15 text-matcha'
+                      : 'bg-vermilion/15 text-vermilion'
                   }`}
                 >
                   {dish.inStock ? 'In Stock' : 'Sold Out'}
@@ -133,8 +134,8 @@ export default function MenuView() {
                   onClick={() => updateDish(dish.id, { isVisible: !dish.isVisible })}
                   className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition active:scale-[0.98] ${
                     dish.isVisible
-                      ? 'bg-ink/5 text-ink'
-                      : 'bg-amber-100 text-amber-900'
+                      ? 'bg-paper-deep text-ink'
+                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                   }`}
                 >
                   {dish.isVisible ? (

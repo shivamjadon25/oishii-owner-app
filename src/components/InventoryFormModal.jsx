@@ -61,11 +61,11 @@ export default function InventoryFormModal({ open, initial, onClose, onSave }) {
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50 backdrop-blur-xs"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="animate-sheet-up flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl"
+        className="animate-sheet-up flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-sheet"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 border-b border-line px-5 pb-3 pt-3">
@@ -77,7 +77,7 @@ export default function InventoryFormModal({ open, initial, onClose, onSave }) {
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-paper text-ink"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-paper-deep text-ink"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
@@ -108,8 +108,8 @@ export default function InventoryFormModal({ open, initial, onClose, onSave }) {
                   onClick={() => setCategory(c)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                     category === c
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-line bg-paper text-muted'
+                      ? 'border-ink bg-ink text-paper'
+                      : 'border-line bg-surface text-muted'
                   }`}
                 >
                   {c}
@@ -201,7 +201,7 @@ export default function InventoryFormModal({ open, initial, onClose, onSave }) {
           </label>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+            <div className="rounded-xl border border-red-300/50 bg-vermilion/10 px-3 py-2 text-xs font-medium text-vermilion">
               {error}
             </div>
           )}

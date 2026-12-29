@@ -10,6 +10,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import BucketLoader from '../components/BucketLoader';
 import { useOwner } from '../context/OwnerContext';
 import { formatINR, formatTimeAgo } from '../lib/format';
 
@@ -21,12 +22,12 @@ const FILTERS = [
 ];
 
 const BADGE_STYLE = {
-  pending: 'bg-amber-100 text-amber-900',
-  accepted: 'bg-blue-100 text-blue-900',
-  preparing: 'bg-orange-100 text-orange-900',
-  out_for_delivery: 'bg-indigo-100 text-indigo-900',
-  delivered: 'bg-emerald-100 text-emerald-900',
-  declined: 'bg-red-100 text-red-900',
+  pending: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+  accepted: 'bg-sky-500/15 text-sky-800 dark:text-sky-300',
+  preparing: 'bg-orange-500/15 text-orange-800 dark:text-orange-300',
+  out_for_delivery: 'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300',
+  delivered: 'bg-matcha/15 text-matcha',
+  declined: 'bg-vermilion/15 text-vermilion',
 };
 
 export default function OrdersView() {
@@ -58,7 +59,7 @@ export default function OrdersView() {
   return (
     <div className="pb-safe-page px-4 pt-3">
       {/* Filter Pills */}
-      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
         {FILTERS.map((f) => {
           const count =
             f.key === 'new'
@@ -66,22 +67,24 @@ export default function OrdersView() {
               : f.key === 'active'
               ? activeCount
               : null;
+          const active = filter === f.key;
           return (
             <button
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
-                filter === f.key
-                  ? 'bg-ink text-white shadow-sm'
-                  : 'border border-line bg-surface text-muted'
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition active:scale-95 ${
+                active
+                  ? 'bg-ink text-paper shadow-pill'
+                  : 'border border-line bg-surface text-muted hover:text-ink'
               }`}
             >
               <span>{f.label}</span>
               {count > 0 && (
                 <span
-                  className={`inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-                    filter === f.key
+                  key={count}
+                  className={`animate-pop tabular-nums inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                    active
                       ? 'bg-vermilion text-white'
                       : 'bg-vermilion/15 text-vermilion'
                   }`}
@@ -97,30 +100,28 @@ export default function OrdersView() {
       {/* Orders List */}
       <div className="mt-4 space-y-3">
         {loading && orders.length === 0 ? (
-          [1, 2].map((n) => (
-            <div
-              key={n}
-              className="h-36 animate-pulse rounded-2xl border border-line bg-surface"
-            />
-          ))
+          <div className="flex justify-center py-16">
+            <BucketLoader size={68} label="Loading orders" />
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-surface p-10 text-center">
+          <div className="rounded-3xl border border-line bg-surface p-10 text-center shadow-card">
             <ChefHat className="mx-auto h-8 w-8 text-muted" />
-            <p className="mt-2 font-display text-lg font-semibold text-ink">
+            <p className="mt-3 font-display text-lg font-bold text-ink">
               {filter === 'new' ? 'No new orders' : 'Nothing here yet'}
             </p>
             <p className="mt-1 text-xs text-muted">
-              New orders from the website appear here instantly with a chime.
+              New orders appear here instantly with a chime.
             </p>
           </div>
         ) : (
-          filtered.map((order) => {
+          filtered.map((order, idx) => {
             const isBusy = busyId === order.id;
             const isPickup = order.fulfillment === 'pickup';
             return (
               <article
                 key={order.id}
-                className={`animate-fade-up rounded-2xl border bg-surface p-4 shadow-card transition ${
+                style={{ animationDelay: `${Math.min(idx, 6) * 40}ms` }}
+                className={`animate-fade-up rounded-3xl border bg-surface p-4 shadow-card transition ${
                   order.status === 'pending'
                     ? 'border-vermilion/60 ring-2 ring-vermilion/10'
                     : 'border-line'
@@ -129,39 +130,39 @@ export default function OrdersView() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-display text-base font-bold text-ink">
+                      <span className="tabular-nums font-display text-lg font-extrabold text-ink">
                         #{order.id}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                          BADGE_STYLE[order.status] || 'bg-line text-ink'
+                          BADGE_STYLE[order.status] || 'bg-paper-deep text-ink'
                         }`}
                       >
                         {String(order.status || '').replace(/_/g, ' ')}
                       </span>
-                      <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] font-semibold text-muted">
+                      <span className="rounded-full bg-paper-deep px-2 py-0.5 text-[10px] font-semibold text-muted">
                         {isPickup ? 'Pickup' : 'Delivery'}
                       </span>
                     </div>
                     <p className="mt-1 text-xs font-medium text-muted">
                       <Clock className="mr-1 inline h-3 w-3" />
-                      {formatTimeAgo(order.createdAt)} · Offline ({formatINR(order.total)})
+                      {formatTimeAgo(order.createdAt)}
                     </p>
                   </div>
-                  <span className="text-base font-extrabold text-ink">
+                  <span className="tabular-nums font-display text-lg font-extrabold text-ink">
                     {formatINR(order.total)}
                   </span>
                 </div>
 
                 {/* Items */}
-                <div className="mt-3 space-y-1.5 rounded-xl bg-paper p-3">
-                  {(order.items || []).map((item, idx) => (
-                    <div key={`${item.dishId}-${idx}`} className="text-sm">
+                <div className="mt-3 space-y-1.5 rounded-2xl bg-paper p-3">
+                  {(order.items || []).map((item, idx2) => (
+                    <div key={`${item.dishId}-${idx2}`} className="text-sm">
                       <div className="flex justify-between gap-2">
                         <span className="font-semibold text-ink">
-                          {item.qty}× {item.name}
+                          <span className="tabular-nums">{item.qty}×</span> {item.name}
                         </span>
-                        <span className="text-xs font-medium text-muted">
+                        <span className="tabular-nums text-xs font-medium text-muted">
                           {formatINR(item.unitPrice * item.qty)}
                         </span>
                       </div>
@@ -178,7 +179,7 @@ export default function OrdersView() {
                     <span className="font-bold text-ink">{order.customerName}</span>
                     <a
                       href={`tel:${order.customerPhone}`}
-                      className="inline-flex items-center gap-1 rounded-full bg-matcha/10 px-2.5 py-1 font-semibold text-matcha"
+                      className="tabular-nums inline-flex items-center gap-1 rounded-full bg-matcha/15 px-2.5 py-1 font-semibold text-matcha transition active:scale-95"
                     >
                       <Phone className="h-3 w-3" />
                       {order.customerPhone}
@@ -198,7 +199,7 @@ export default function OrdersView() {
                 </div>
 
                 {order.status === 'declined' && order.declineReason && (
-                  <p className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs text-red-800">
+                  <p className="mt-2.5 rounded-xl bg-vermilion/10 px-3 py-1.5 text-xs font-medium text-vermilion">
                     Reason: {order.declineReason}
                   </p>
                 )}
@@ -214,7 +215,7 @@ export default function OrdersView() {
                           setDeclineTarget(order);
                           setDeclineReason('');
                         }}
-                        className="inline-flex items-center justify-center gap-1 rounded-full border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 active:scale-95 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1 rounded-full border border-vermilion/30 bg-vermilion/10 px-4 py-2.5 text-xs font-bold text-vermilion transition active:scale-95 disabled:opacity-50"
                       >
                         <XCircle className="h-4 w-4" />
                         Decline
@@ -228,7 +229,7 @@ export default function OrdersView() {
                             estimatedDeliveryMins: 30,
                           })
                         }
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white shadow-sm active:scale-[0.99] disabled:opacity-60"
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white shadow-soft transition active:scale-[0.98] disabled:opacity-60"
                       >
                         {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                         {isBusy ? 'Accepting...' : 'Accept Order (30m)'}
@@ -241,7 +242,7 @@ export default function OrdersView() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => changeStatus(order.id, { status: 'preparing' })}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-vermilion py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-60"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-vermilion py-2.5 text-xs font-bold text-white shadow-soft transition active:scale-[0.98] disabled:opacity-60"
                     >
                       {isBusy ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -259,7 +260,7 @@ export default function OrdersView() {
                       onClick={() =>
                         changeStatus(order.id, { status: 'out_for_delivery' })
                       }
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-60"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-bold text-paper shadow-soft transition active:scale-[0.98] disabled:opacity-60"
                     >
                       {isBusy ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -279,7 +280,7 @@ export default function OrdersView() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => changeStatus(order.id, { status: 'delivered' })}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white active:scale-[0.99] disabled:opacity-60"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white shadow-soft transition active:scale-[0.98] disabled:opacity-60"
                     >
                       {isBusy ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -303,21 +304,22 @@ export default function OrdersView() {
       {/* Decline Reason Sheet */}
       {declineTarget && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-ink/50"
+          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
           onClick={() => setDeclineTarget(null)}
         >
           <div
-            className="animate-sheet-up pb-safe w-full max-w-md rounded-t-3xl bg-surface p-5 shadow-2xl"
+            className="animate-sheet-up pb-safe w-full max-w-md rounded-t-[28px] bg-paper p-5 shadow-sheet"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-ink">
+              <h3 className="font-display text-lg font-extrabold text-ink">
                 Decline #{declineTarget.id}
               </h3>
               <button
                 type="button"
                 onClick={() => setDeclineTarget(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-paper"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-paper-deep text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -330,10 +332,10 @@ export default function OrdersView() {
                     key={reason}
                     type="button"
                     onClick={() => setDeclineReason(reason)}
-                    className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                       declineReason === reason
-                        ? 'border-red-600 bg-red-600 text-white'
-                        : 'border-line bg-paper text-muted'
+                        ? 'border-vermilion bg-vermilion text-white'
+                        : 'border-line bg-surface text-muted'
                     }`}
                   >
                     {reason}
@@ -347,7 +349,7 @@ export default function OrdersView() {
               value={declineReason}
               onChange={(e) => setDeclineReason(e.target.value)}
               placeholder="Reason shown to customer"
-              className="mt-3 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-base text-ink focus:border-vermilion focus:outline-none"
+              className="mt-3 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink focus:border-vermilion focus:outline-none"
             />
 
             <button
@@ -360,7 +362,7 @@ export default function OrdersView() {
                   declineReason: declineReason.trim() || 'Unable to fulfill right now',
                 });
               }}
-              className="mt-4 w-full rounded-full bg-red-600 py-3 text-sm font-bold text-white"
+              className="mt-4 w-full rounded-full bg-vermilion py-3 text-sm font-bold text-white transition active:scale-[0.98]"
             >
               Confirm Decline
             </button>
