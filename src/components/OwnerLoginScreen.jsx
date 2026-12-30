@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { GOOGLE_CLIENT_ID, ownerGoogleSignIn } from '../lib/api';
 import { unlockOrderAudio } from '../lib/sound';
 import { useTheme } from '../context/ThemeContext';
+import BucketLoader from './BucketLoader';
 import PoweredBy from './PoweredBy';
 import ThemeToggle from './ThemeToggle';
 
@@ -95,18 +96,16 @@ export default function OwnerLoginScreen({ onSignedIn }) {
           </div>
 
           {GOOGLE_CLIENT_ID ? (
-            <div className="flex min-h-[44px] w-full flex-col items-center justify-center">
-              {busy ? (
-                <div className="flex items-center gap-2 py-2 text-sm font-medium text-muted">
-                  <Loader2 className="h-4 w-4 animate-spin text-vermilion" />
-                  <span>Verifying account…</span>
+            <div className="flex w-full flex-col items-center justify-center">
+              <div
+                ref={googleBtnRef}
+                className="flex min-h-[44px] justify-center overflow-hidden rounded-full"
+                style={{ colorScheme: 'light' }}
+              />
+              {busy && (
+                <div className="mt-4 flex justify-center">
+                  <BucketLoader size={44} label="Signing in" />
                 </div>
-              ) : (
-                <div
-                  ref={googleBtnRef}
-                  className="flex justify-center overflow-hidden rounded-full"
-                  style={{ colorScheme: 'light' }}
-                />
               )}
             </div>
           ) : (
