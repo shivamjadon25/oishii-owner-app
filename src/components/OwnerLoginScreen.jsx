@@ -99,7 +99,7 @@ export default function OwnerLoginScreen({ onSignedIn }) {
             <div className="flex w-full flex-col items-center justify-center">
               <div
                 ref={googleBtnRef}
-                className="flex min-h-[44px] justify-center overflow-hidden rounded-full"
+                className="inline-flex h-[40px] items-center justify-center overflow-hidden rounded-full"
                 style={{ colorScheme: 'light' }}
               />
               {busy && (
