@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { GOOGLE_CLIENT_ID, ownerGoogleSignIn } from '../lib/api';
 import { unlockOrderAudio } from '../lib/sound';
+import { useTheme } from '../context/ThemeContext';
 import PoweredBy from './PoweredBy';
 import ThemeToggle from './ThemeToggle';
 
 export default function OwnerLoginScreen({ onSignedIn }) {
+  const { isDark } = useTheme();
   const googleBtnRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -43,7 +45,7 @@ export default function OwnerLoginScreen({ onSignedIn }) {
       );
       googleBtnRef.current.innerHTML = '';
       window.google.accounts.id.renderButton(googleBtnRef.current, {
-        theme: 'outline',
+        theme: isDark ? 'filled_black' : 'outline',
         size: 'large',
         shape: 'pill',
         text: 'continue_with',
@@ -65,7 +67,7 @@ export default function OwnerLoginScreen({ onSignedIn }) {
     return () => {
       cancelled = true;
     };
-  }, [onSignedIn]);
+  }, [onSignedIn, isDark]);
 
   return (
     <div className="pt-safe pb-safe relative flex min-h-[100dvh] flex-col items-center justify-between bg-paper px-6 py-8">
@@ -100,7 +102,11 @@ export default function OwnerLoginScreen({ onSignedIn }) {
                   <span>Verifying account…</span>
                 </div>
               ) : (
-                <div ref={googleBtnRef} className="flex justify-center" />
+                <div
+                  ref={googleBtnRef}
+                  className="flex justify-center overflow-hidden rounded-full"
+                  style={{ colorScheme: 'light' }}
+                />
               )}
             </div>
           ) : (
