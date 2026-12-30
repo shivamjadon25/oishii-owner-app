@@ -141,8 +141,29 @@ export default function OrdersView() {
                         {String(order.status || '').replace(/_/g, ' ')}
                       </span>
                       <span className="rounded-full bg-paper-deep px-2 py-0.5 text-[10px] font-semibold text-muted">
-                        {isPickup ? 'Pickup' : 'Delivery'}
+                        {isPickup
+                          ? 'Pickup'
+                          : order.distanceKm
+                          ? `Delivery · ${order.distanceKm} km`
+                          : 'Delivery'}
                       </span>
+                      {order.paymentMethod === 'UPI' ? (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            order.paymentStatus === 'paid'
+                              ? 'bg-matcha/15 text-matcha'
+                              : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          }`}
+                        >
+                          {order.paymentStatus === 'paid'
+                            ? 'UPI · Paid'
+                            : 'UPI · Verify'}
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-paper-deep px-2 py-0.5 text-[10px] font-semibold text-muted">
+                          COD
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-xs font-medium text-muted">
                       <Clock className="mr-1 inline h-3 w-3" />
@@ -171,7 +192,47 @@ export default function OrdersView() {
                       )}
                     </div>
                   ))}
+                  {Number(order.deliveryFee) > 0 && (
+                    <div className="flex justify-between gap-2 border-t border-line/60 pt-1.5 text-xs text-muted">
+                      <span>
+                        Delivery fee
+                        {order.distanceKm ? ` (${order.distanceKm} km)` : ''}
+                      </span>
+                      <span className="tabular-nums font-semibold text-ink">
+                        {formatINR(order.deliveryFee)}
+                      </span>
+                    </div>
+                  )}
                 </div>
+
+                {order.paymentMethod === 'UPI' && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/60 bg-amber-50/70 px-3 py-2 text-xs dark:border-amber-500/30 dark:bg-amber-950/30">
+                    <div className="min-w-0">
+                      <span className="font-bold text-amber-950 dark:text-amber-200">
+                        {order.paymentStatus === 'paid'
+                          ? 'UPI payment verified'
+                          : 'Manual UPI verification needed'}
+                      </span>
+                      {order.upiRef && (
+                        <p className="tabular-nums truncate text-[11px] text-amber-900/80 dark:text-amber-300/80">
+                          UTR / Ref: {order.upiRef}
+                        </p>
+                      )}
+                    </div>
+                    {order.paymentStatus !== 'paid' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() =>
+                          changeStatus(order.id, { paymentStatus: 'paid' })
+                        }
+                        className="shrink-0 rounded-full bg-matcha px-3 py-1 text-[11px] font-bold text-white transition active:scale-95 disabled:opacity-50"
+                      >
+                        Mark Paid
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {/* Customer Info */}
                 <div className="mt-3 space-y-1.5 text-xs">
@@ -227,12 +288,19 @@ export default function OrdersView() {
                           changeStatus(order.id, {
                             status: 'accepted',
                             estimatedDeliveryMins: 30,
+                            ...(order.paymentMethod === 'UPI'
+                              ? { paymentStatus: 'paid' }
+                              : {}),
                           })
                         }
                         className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-matcha py-2.5 text-xs font-bold text-white shadow-soft transition active:scale-[0.98] disabled:opacity-60"
                       >
                         {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                        {isBusy ? 'Accepting...' : 'Accept Order (30m)'}
+                        {isBusy
+                          ? 'Accepting...'
+                          : order.paymentMethod === 'UPI' && order.paymentStatus !== 'paid'
+                          ? 'Verify UPI & Accept'
+                          : 'Accept Order (30m)'}
                       </button>
                     </>
                   )}

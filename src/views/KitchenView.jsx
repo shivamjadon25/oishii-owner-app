@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   BellRing,
   Clock,
+  IndianRupee,
   Loader2,
   LogOut,
   Moon,
@@ -44,6 +45,13 @@ export default function KitchenView() {
   const [autoSchedule, setAutoSchedule] = useState(false);
   const [savingHours, setSavingHours] = useState(false);
 
+  const [deliveryRatePerKm, setDeliveryRatePerKm] = useState('10');
+  const [minDeliveryFee, setMinDeliveryFee] = useState('0');
+  const [upiId, setUpiId] = useState('');
+  const [upiName, setUpiName] = useState('Oishii Cloud Box');
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [paymentSaved, setPaymentSaved] = useState('');
+
   const [ledgerTab, setLedgerTab] = useState('earnings');
   const [expTitle, setExpTitle] = useState('');
   const [expAmount, setExpAmount] = useState('');
@@ -54,6 +62,12 @@ export default function KitchenView() {
       setOpenTime(settings.operatingHours.openTime || '17:00');
       setCloseTime(settings.operatingHours.closeTime || '02:00');
       setAutoSchedule(Boolean(settings.operatingHours.autoSchedule));
+    }
+    if (settings) {
+      setDeliveryRatePerKm(String(settings.deliveryRatePerKm ?? 10));
+      setMinDeliveryFee(String(settings.minDeliveryFee ?? 0));
+      setUpiId(settings.upiId || '');
+      setUpiName(settings.upiName || 'Oishii Cloud Box');
     }
   }, [settings]);
 
@@ -90,6 +104,25 @@ export default function KitchenView() {
       });
     } finally {
       setSavingHours(false);
+    }
+  }
+
+  async function saveDeliveryAndUpi(e) {
+    e.preventDefault();
+    setSavingPayment(true);
+    setPaymentSaved('');
+    try {
+      await updateSettings({
+        deliveryRatePerKm: Math.max(0, Number(deliveryRatePerKm) || 0),
+        minDeliveryFee: Math.max(0, Number(minDeliveryFee) || 0),
+        upiId: upiId.trim(),
+        upiName: upiName.trim() || 'Oishii Cloud Box',
+      });
+      setPaymentSaved('Saved and synced to customer website.');
+    } catch (err) {
+      setPaymentSaved(err.message || 'Could not save settings.');
+    } finally {
+      setSavingPayment(false);
     }
   }
 
@@ -406,6 +439,89 @@ export default function KitchenView() {
             Dark
           </button>
         </div>
+      </section>
+
+      {/* Delivery Fee & UPI Payment Settings */}
+      <section className="rounded-3xl border border-line bg-surface p-4 shadow-card">
+        <div className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+          <IndianRupee className="h-4 w-4 text-vermilion" />
+          Delivery Fee &amp; UPI Settings
+        </div>
+        <p className="mt-0.5 text-[11px] text-muted">
+          Shown live during checkout on the customer website.
+        </p>
+
+        <form onSubmit={saveDeliveryAndUpi} className="mt-3 space-y-3">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-semibold text-muted">
+                Rate per km (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value={deliveryRatePerKm}
+                onChange={(e) => setDeliveryRatePerKm(e.target.value)}
+                className="tabular-nums mt-1 w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm font-semibold text-ink focus:border-ink focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-muted">
+                Min delivery fee (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={minDeliveryFee}
+                onChange={(e) => setMinDeliveryFee(e.target.value)}
+                className="tabular-nums mt-1 w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm font-semibold text-ink focus:border-ink focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-muted">
+              UPI ID (VPA)
+            </label>
+            <input
+              type="text"
+              placeholder="yourname@okaxis"
+              value={upiId}
+              onChange={(e) => setUpiId(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-muted">
+              UPI Payee Name
+            </label>
+            <input
+              type="text"
+              placeholder="Oishii Cloud Box"
+              value={upiName}
+              onChange={(e) => setUpiName(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+            />
+          </div>
+
+          {paymentSaved && (
+            <p className="rounded-xl bg-paper-deep px-3 py-2 text-[11px] font-medium text-ink">
+              {paymentSaved}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={savingPayment}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-bold text-paper transition active:scale-[0.98] disabled:opacity-60"
+          >
+            {savingPayment && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {savingPayment ? 'Saving...' : 'Save Delivery & UPI'}
+          </button>
+        </form>
       </section>
 
       {/* Background Push Alerts Card */}
