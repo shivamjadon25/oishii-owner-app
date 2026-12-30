@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import BucketLoader from './components/BucketLoader';
-import PinLockScreen from './components/PinLockScreen';
+import OwnerLoginScreen from './components/OwnerLoginScreen';
 import ThemeToggle from './components/ThemeToggle';
 import { OwnerProvider, useOwner } from './context/OwnerContext';
 import { formatINR } from './lib/format';
@@ -21,8 +21,10 @@ import OrdersView from './views/OrdersView';
 
 function OwnerShell() {
   const {
+    owner,
+    authChecking,
     unlocked,
-    unlock,
+    completeGoogleSignIn,
     connected,
     pendingCount,
     lowStockCount,
@@ -31,12 +33,21 @@ function OwnerShell() {
     newOrderToast,
     dismissOrderToast,
     notifPermission,
+    pushSubscribed,
     requestNotifPermission,
   } = useOwner();
   const [tab, setTab] = useState('orders');
 
+  if (authChecking) {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-paper">
+        <BucketLoader size={80} label="Checking session" />
+      </div>
+    );
+  }
+
   if (!unlocked) {
-    return <PinLockScreen onUnlock={unlock} />;
+    return <OwnerLoginScreen onSignedIn={completeGoogleSignIn} />;
   }
 
   const isOpen = settings ? Boolean(settings.manualKitchenOpen) : true;
@@ -91,6 +102,14 @@ function OwnerShell() {
             >
               {isOpen ? 'Open' : 'Closed'}
             </span>
+            {owner?.avatar ? (
+              <img
+                src={owner.avatar}
+                alt={owner.name || 'Owner'}
+                title={owner.email}
+                className="h-8 w-8 rounded-full border border-line object-cover"
+              />
+            ) : null}
             <ThemeToggle className="h-8 w-8 border border-line bg-surface" />
           </div>
         </div>
@@ -134,14 +153,14 @@ function OwnerShell() {
         </div>
       )}
 
-      {/* Optional Enable Notifications Banner */}
+      {/* Optional Enable Notifications & Background Push Banner */}
       {notifPermission !== 'granted' && notifPermission !== 'unsupported' && (
         <div className="animate-fade-in mx-auto max-w-2xl px-4 pt-3">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
             <div className="flex items-center gap-2">
               <BellRing className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <span className="font-medium">
-                Enable notifications to hear new orders immediately.
+                Enable alerts &amp; background push to hear new orders even when closed.
               </span>
             </div>
             <button
@@ -149,7 +168,26 @@ function OwnerShell() {
               onClick={requestNotifPermission}
               className="shrink-0 rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold text-white transition active:scale-95"
             >
-              Allow
+              Enable
+            </button>
+          </div>
+        </div>
+      )}
+      {notifPermission === 'granted' && !pushSubscribed && (
+        <div className="animate-fade-in mx-auto max-w-2xl px-4 pt-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
+            <div className="flex items-center gap-2">
+              <BellRing className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span className="font-medium">
+                Background push is not active yet. Check Alerts in Kitchen tab.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTab('kitchen')}
+              className="shrink-0 rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold text-white transition active:scale-95"
+            >
+              Setup
             </button>
           </div>
         </div>

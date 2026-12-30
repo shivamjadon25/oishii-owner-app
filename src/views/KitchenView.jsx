@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  BellRing,
   Clock,
   Loader2,
-  Lock,
+  LogOut,
   Moon,
   Plus,
   Power,
@@ -18,6 +19,7 @@ import PoweredBy from '../components/PoweredBy';
 
 export default function KitchenView() {
   const {
+    owner,
     settings,
     earnings,
     expenses,
@@ -25,9 +27,17 @@ export default function KitchenView() {
     addExpense,
     removeExpense,
     removeEarning,
-    lock,
+    signOut,
+    notifPermission,
+    pushSubscribed,
+    pushError,
+    requestNotifPermission,
+    syncPushSubscription,
+    sendTestNotification,
   } = useOwner();
   const { isDark, setTheme } = useTheme();
+  const [testingPush, setTestingPush] = useState(false);
+  const [pushFeedback, setPushFeedback] = useState('');
 
   const [openTime, setOpenTime] = useState('17:00');
   const [closeTime, setCloseTime] = useState('02:00');
@@ -398,13 +408,90 @@ export default function KitchenView() {
         </div>
       </section>
 
+      {/* Background Push Alerts Card */}
+      <section className="rounded-3xl border border-line bg-surface p-4 shadow-card">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-1.5 font-display text-sm font-bold text-ink">
+              <BellRing className="h-4 w-4 text-vermilion" />
+              Order Alerts &amp; Push
+            </div>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {pushSubscribed
+                ? 'Background push is active on this device.'
+                : notifPermission === 'granted'
+                ? 'Browser permission granted. Activate push to receive background alerts.'
+                : 'Enable notifications to hear orders when the app is open or closed.'}
+            </p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+              pushSubscribed
+                ? 'bg-matcha/15 text-matcha'
+                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+            }`}
+          >
+            {pushSubscribed ? 'Active' : 'Off'}
+          </span>
+        </div>
+
+        {(pushError || pushFeedback) && (
+          <p className="mt-2.5 rounded-xl bg-paper-deep px-3 py-2 text-[11px] font-medium text-ink">
+            {pushFeedback || pushError}
+          </p>
+        )}
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {!pushSubscribed && (
+            <button
+              type="button"
+              onClick={async () => {
+                setPushFeedback('');
+                if (notifPermission !== 'granted') {
+                  await requestNotifPermission();
+                } else {
+                  await syncPushSubscription();
+                }
+              }}
+              className="rounded-full bg-vermilion px-4 py-2 text-xs font-bold text-white transition active:scale-95"
+            >
+              Enable Background Push
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={testingPush}
+            onClick={async () => {
+              setTestingPush(true);
+              setPushFeedback('');
+              try {
+                const res = await sendTestNotification();
+                setPushFeedback(
+                  res.sent > 0
+                    ? `Test alert sent to ${res.sent} device(s).`
+                    : 'No subscribed device found yet.'
+                );
+              } catch (err) {
+                setPushFeedback(err.message || 'Could not send test alert.');
+              } finally {
+                setTestingPush(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper-deep px-4 py-2 text-xs font-bold text-ink transition active:scale-95 disabled:opacity-60"
+          >
+            {testingPush && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            Send Test Alert
+          </button>
+        </div>
+      </section>
+
       <button
         type="button"
-        onClick={lock}
+        onClick={signOut}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface py-3 text-xs font-bold text-muted"
       >
-        <Lock className="h-3.5 w-3.5" />
-        Lock Owner App
+        <LogOut className="h-3.5 w-3.5" />
+        Sign out{owner?.email ? ` (${owner.email})` : ''}
       </button>
 
       <PoweredBy className="pt-2 pb-1" />
