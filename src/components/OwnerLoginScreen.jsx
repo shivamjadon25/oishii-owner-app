@@ -41,8 +41,8 @@ export default function OwnerLoginScreen({ onSignedIn }) {
       });
 
       const btnWidth = Math.min(
-        300,
-        Math.max(220, (googleBtnRef.current.parentElement?.clientWidth || 300) - 4)
+        360,
+        Math.max(280, googleBtnRef.current.parentElement?.clientWidth || 320)
       );
       googleBtnRef.current.innerHTML = '';
       window.google.accounts.id.renderButton(googleBtnRef.current, {
@@ -208,10 +208,6 @@ export default function OwnerLoginScreen({ onSignedIn }) {
                   </div>
                 )}
               </div>
-
-              <p className="mt-4 text-center text-[11px] font-medium text-muted lg:hidden">
-                Live orders • Menu &amp; stock • Cashbook
-              </p>
             </div>
 
             {error && (
