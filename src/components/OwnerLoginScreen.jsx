@@ -159,47 +159,59 @@ export default function OwnerLoginScreen({ onSignedIn }) {
       </div>
 
       {/* Sign-In Panel */}
-      <main className="relative flex flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8 lg:min-h-[100dvh]">
-        <div className="hidden lg:block lg:absolute lg:right-8 lg:top-8">
+      <main className="pb-safe relative flex flex-1 flex-col items-center justify-between px-5 pb-6 pt-6 sm:px-8 lg:min-h-[100dvh] lg:justify-center lg:py-10">
+        <div className="hidden lg:absolute lg:right-8 lg:top-8 lg:block">
           <ThemeToggle className="h-9 w-9 border border-line bg-surface" />
         </div>
 
-        <div className="animate-fade-up w-full max-w-sm">
-          <div className="text-center lg:text-left">
-            <div className="hidden lg:block">
-              <span className="font-display text-3xl font-extrabold tracking-tight text-ink">
+        <div className="animate-fade-up w-full max-w-sm lg:my-auto">
+          <div className="rounded-3xl border border-line bg-surface p-6 shadow-card lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+            <div className="text-left">
+              <span className="font-display text-2xl font-extrabold tracking-tight text-ink lg:text-3xl">
                 Oishii<span className="text-vermilion">.</span> Owner
               </span>
-              <p className="mt-1.5 text-sm text-muted">
+              <p className="mt-1 text-sm text-muted">
                 Sign in with an authorized Google account.
               </p>
             </div>
 
-            <div className="mb-4 flex items-center justify-center gap-1.5 text-xs font-semibold text-muted lg:hidden">
-              <ShieldCheck className="h-4 w-4 text-matcha" />
-              <span>Authorized kitchen access only</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold lg:hidden">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-matcha/25 bg-matcha/10 px-2.5 py-1 text-matcha">
+                <ShieldCheck className="h-3 w-3" />
+                Authorized Only
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-paper-deep px-2.5 py-1 text-muted">
+                <BellRing className="h-3 w-3 text-vermilion" />
+                Push Alerts
+              </span>
             </div>
 
-            <div className="mt-2 flex flex-col items-center lg:mt-8 lg:items-start">
-              {GOOGLE_CLIENT_ID ? (
-                <>
-                  <div
-                    ref={googleBtnRef}
-                    className="inline-flex h-[40px] items-center justify-center overflow-hidden rounded-full"
-                    style={{ colorScheme: 'light' }}
-                  />
-                  {busy && (
-                    <div className="mt-4 flex justify-center">
-                      <BucketLoader size={44} label="Signing in" />
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="w-full rounded-2xl border border-amber-300/60 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
-                  Missing <code className="font-semibold">VITE_GOOGLE_CLIENT_ID</code> in{' '}
-                  <code>owner-app/.env</code>. Add your Google OAuth Web Client ID and restart.
-                </div>
-              )}
+            <div className="mt-5 border-t border-line/70 pt-5 lg:mt-8 lg:border-0 lg:pt-0">
+              <div className="flex flex-col items-center lg:items-start">
+                {GOOGLE_CLIENT_ID ? (
+                  <>
+                    <div
+                      ref={googleBtnRef}
+                      className="inline-flex h-[40px] items-center justify-center overflow-hidden rounded-full"
+                      style={{ colorScheme: 'light' }}
+                    />
+                    {busy && (
+                      <div className="mt-4 flex justify-center">
+                        <BucketLoader size={44} label="Signing in" />
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="w-full rounded-2xl border border-amber-300/60 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
+                    Missing <code className="font-semibold">VITE_GOOGLE_CLIENT_ID</code> in{' '}
+                    <code>owner-app/.env</code>. Add your Google OAuth Web Client ID and restart.
+                  </div>
+                )}
+              </div>
+
+              <p className="mt-4 text-center text-[11px] font-medium text-muted lg:hidden">
+                Live orders • Menu &amp; stock • Cashbook
+              </p>
             </div>
 
             {error && (
@@ -209,8 +221,10 @@ export default function OwnerLoginScreen({ onSignedIn }) {
             )}
           </div>
 
-          <PoweredBy className="mt-10 text-center lg:text-left" />
+          <PoweredBy className="mt-8 hidden text-left lg:block" />
         </div>
+
+        <PoweredBy className="mt-6 text-center lg:hidden" />
       </main>
     </div>
   );
