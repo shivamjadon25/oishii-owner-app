@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2, UtensilsCrossed } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Pencil, Plus, Search, Trash2, UtensilsCrossed } from 'lucide-react';
 import DishFormModal from '../components/DishFormModal';
 import { useOwner } from '../context/OwnerContext';
 import { formatINR } from '../lib/format';
@@ -9,6 +9,9 @@ export default function MenuView() {
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState('');
+  const [deletingId, setDeletingId] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -21,6 +24,7 @@ export default function MenuView() {
   }, [dishes, search]);
 
   async function handleSave(payload) {
+    setActionError('');
     if (editing) {
       await updateDish(editing.id, payload);
     } else {
@@ -29,7 +33,16 @@ export default function MenuView() {
   }
 
   async function handleDelete(id) {
-    await removeDish(id);
+    setActionError('');
+    setDeletingId(id);
+    try {
+      await removeDish(id);
+      setConfirmDeleteId('');
+    } catch (err) {
+      setActionError(err.message || 'Could not delete dish.');
+    } finally {
+      setDeletingId('');
+    }
   }
 
   return (
@@ -57,6 +70,12 @@ export default function MenuView() {
           Add Dish
         </button>
       </div>
+
+      {actionError && (
+        <div className="mt-3 rounded-2xl border border-red-300/60 bg-vermilion/10 px-3.5 py-2.5 text-xs font-semibold text-vermilion">
+          {actionError}
+        </div>
+      )}
 
       <div className="mt-4 space-y-3">
         {filtered.length === 0 ? (
@@ -110,11 +129,9 @@ export default function MenuView() {
                       </button>
                       <button
                         type="button"
-                        onClick={async () => {
-                          if (window.confirm(`Delete "${dish.name}" from the menu?`)) {
-                            await handleDelete(dish.id);
-                          }
-                        }}
+                        onClick={() =>
+                          setConfirmDeleteId((prev) => (prev === dish.id ? '' : dish.id))
+                        }
                         className="rounded-full bg-vermilion/10 p-1.5 text-vermilion transition hover:bg-vermilion/20"
                         aria-label="Delete dish"
                       >
@@ -133,6 +150,34 @@ export default function MenuView() {
                   </div>
                 </div>
               </div>
+
+              {/* Inline Delete Confirmation */}
+              {confirmDeleteId === dish.id && (
+                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-red-300/60 bg-vermilion/10 p-2.5">
+                  <span className="flex-1 pl-1 text-xs font-semibold text-vermilion">
+                    Delete &ldquo;{dish.name}&rdquo;?
+                  </span>
+                  <button
+                    type="button"
+                    disabled={deletingId === dish.id}
+                    onClick={() => setConfirmDeleteId('')}
+                    className="rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-ink"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingId === dish.id}
+                    onClick={() => handleDelete(dish.id)}
+                    className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                  >
+                    {deletingId === dish.id && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    )}
+                    {deletingId === dish.id ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
+              )}
 
               {/* Instant Live Toggles */}
               <div className="mt-3 flex items-center gap-2 border-t border-line/70 pt-3">
