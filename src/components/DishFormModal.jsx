@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ImagePlus, Loader2, Trash2, X } from 'lucide-react';
 
 function compressImageToDataUrl(file, maxWidth = 800, quality = 0.78) {
@@ -37,7 +38,7 @@ const CATEGORIES = [
   'Extras',
 ];
 
-export default function DishFormModal({ open, initial, onClose, onSave }) {
+export default function DishFormModal({ open, initial, onClose, onSave, onDelete }) {
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Paratha');
   const [sellingPrice, setSellingPrice] = useState('');
@@ -48,6 +49,8 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
   const [isVisible, setIsVisible] = useState(true);
   const [imageBusy, setImageBusy] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef(null);
 
@@ -77,10 +80,35 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
     setImage(initial?.image || '');
     setInStock(initial ? Boolean(initial.inStock) : true);
     setIsVisible(initial ? Boolean(initial.isVisible) : true);
+    setConfirmDelete(false);
+    setDeleting(false);
     setError('');
   }, [open, initial]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   if (!open) return null;
+
+  async function handleDelete() {
+    if (!initial || !onDelete) return;
+    setError('');
+    setDeleting(true);
+    try {
+      await onDelete(initial.id);
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Could not delete dish.');
+      setDeleting(false);
+      setConfirmDelete(false);
+    }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -110,17 +138,16 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
     }
   }
 
-  return (
+  return createPortal(
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
+      className="animate-fade-in fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="animate-sheet-up flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-sheet"
+        className="animate-fade-up flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-line bg-paper shadow-sheet"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="shrink-0 border-b border-line px-5 pb-3 pt-3">
-          <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-line" />
+        <div className="shrink-0 border-b border-line px-5 py-3.5">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-ink">
               {initial ? 'Edit Dish' : 'Add New Dish'}
@@ -138,7 +165,7 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
 
         <form
           onSubmit={handleSubmit}
-          className="pb-safe space-y-4 overflow-y-auto px-5 pt-4"
+          className="space-y-4 overflow-y-auto px-5 py-4"
         >
           <div>
             <label className="block text-xs font-semibold text-muted">Dish Name</label>
@@ -321,16 +348,56 @@ export default function DishFormModal({ open, initial, onClose, onSave }) {
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-vermilion py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-60"
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            {busy ? 'Saving...' : initial ? 'Save Changes' : 'Add Dish'}
-          </button>
+          <div className="space-y-2.5 pt-1">
+            <button
+              type="submit"
+              disabled={busy || deleting}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-vermilion py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-60"
+            >
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {busy ? 'Saving...' : initial ? 'Save Changes' : 'Add Dish'}
+            </button>
+
+            {initial && onDelete && (
+              confirmDelete ? (
+                <div className="flex items-center gap-2 rounded-2xl border border-red-300/60 bg-vermilion/10 p-2.5">
+                  <span className="flex-1 pl-1 text-xs font-semibold text-vermilion">
+                    Delete this dish permanently?
+                  </span>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => setConfirmDelete(false)}
+                    className="rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-ink"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={handleDelete}
+                    className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                  >
+                    {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    {deleting ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy || deleting}
+                  onClick={() => setConfirmDelete(true)}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-vermilion/30 bg-vermilion/10 py-3 text-xs font-bold text-vermilion transition active:scale-[0.99] disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete Dish
+                </button>
+              )
+            )}
+          </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Eye, EyeOff, Pencil, Plus, Search, UtensilsCrossed } from 'lucide-react';
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2, UtensilsCrossed } from 'lucide-react';
 import DishFormModal from '../components/DishFormModal';
 import { useOwner } from '../context/OwnerContext';
 import { formatINR } from '../lib/format';
 
 export default function MenuView() {
-  const { dishes, createDish, updateDish } = useOwner();
+  const { dishes, createDish, updateDish, removeDish } = useOwner();
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -26,6 +26,10 @@ export default function MenuView() {
     } else {
       await createDish(payload);
     }
+  }
+
+  async function handleDelete(id) {
+    await removeDish(id);
   }
 
   return (
@@ -92,17 +96,31 @@ export default function MenuView() {
                     <h3 className="truncate font-display text-base font-bold text-ink">
                       {dish.name}
                     </h3>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditing(dish);
-                        setModalOpen(true);
-                      }}
-                      className="rounded-full bg-paper-deep p-1.5 text-muted transition hover:text-ink"
-                      aria-label="Edit dish"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(dish);
+                          setModalOpen(true);
+                        }}
+                        className="rounded-full bg-paper-deep p-1.5 text-muted transition hover:text-ink"
+                        aria-label="Edit dish"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (window.confirm(`Delete "${dish.name}" from the menu?`)) {
+                            await handleDelete(dish.id);
+                          }
+                        }}
+                        className="rounded-full bg-vermilion/10 p-1.5 text-vermilion transition hover:bg-vermilion/20"
+                        aria-label="Delete dish"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-muted">
                     <span>{dish.category}</span>
@@ -161,6 +179,7 @@ export default function MenuView() {
         initial={editing}
         onClose={() => setModalOpen(false)}
         onSave={handleSave}
+        onDelete={handleDelete}
       />
     </div>
   );

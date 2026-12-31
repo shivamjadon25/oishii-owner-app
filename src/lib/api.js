@@ -104,6 +104,12 @@ export function updateDish(id, payload) {
   });
 }
 
+export function removeDish(id) {
+  return request(`/api/dishes/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
 export function updateOrder(id, payload) {
   return request(`/api/orders/${encodeURIComponent(id)}`, {
     method: 'PATCH',
